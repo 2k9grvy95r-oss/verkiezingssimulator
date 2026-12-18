@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verkiezingssimulator België</title>
 <meta name="claude:search" content="Verkiezingssimulator voor België: peilingen invoeren, een gewogen peilinggemiddelde in de stijl van FiveThirtyEight, en zetelprojecties per kieskring met D'Hondt en kiesdrempel. Dekt Kamer, Vlaams, Waals, Brussels en Duitstalig parlement en het Europees Parlement, met halfrond, kansintervallen uit een Monte-Carlosimulatie, een coalitiecalculator en alle uitslagen sinds 2003 per kieskring.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Verkiezingen">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -251,6 +258,22 @@ footer a{color:inherit}
 </main>
 <footer><div class="wrap" data-t="footer"></div></footer>
 
+<script>
+// PWA: alleen als zelfstandige pagina (GitHub Pages, localhost), niet in een ingesloten frame.
+// Bij elke start en elke keer dat de app terug in beeld komt, wordt op een nieuwe versie gecontroleerd;
+// is die er, dan herlaadt de app één keer vanzelf.
+if('serviceWorker' in navigator&&window.top===window&&/^https?:$/.test(location.protocol)){
+  addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+      const check=()=>reg.update().catch(()=>{});
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+      setInterval(check,30*60*1000);
+    }).catch(()=>{});
+    let had=!!navigator.serviceWorker.controller,done=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}had=true});
+  });
+}
+</script>
 <script src="model.js"></script>
 <script src="hist.js"></script>
 <script src="ratings.js"></script>
