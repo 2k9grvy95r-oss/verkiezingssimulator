@@ -112,13 +112,20 @@ const REF = {
 };
 const REF_LABEL = {VL:'Kamer 2024, Vlaamse kieskringen', WL:'Kamer 2024, Waalse kieskringen', BXL:'Brussels Parlement 2024 (beide taalgroepen)', DG:'DG-parlement 2024'};
 
-// Ingebouwde peilingen (Wikipedia, "Opinion polling for the next Belgian federal election", opgehaald dec 2026)
-const P = (region,date,pollster,n,keys,vals)=>{ const values={}; keys.forEach((k,i)=>{ if(vals[i]!==null) values[k]=vals[i]; }); return {id:'b-'+region+'-'+date+'-'+pollster.slice(0,4),builtin:true,region,date,pollster,n,values}; };
+// Ingebouwde peilingen. Tot sept. 2026: Wikipedia, "Opinion polling for the next Belgian federal election".
+// Vanaf nov. 2026: DPG Media (HLN/VTM), Le Soir, La Libre/LN24, met de regionale cijfers van filipvanlaenen.github.io
+// (flemish_polls, walloon_polls). Datum = laatste veldwerkdag. Ontbrekende partijen (null) tellen niet mee in het gemiddelde.
+const SPONSORS = {'Ipsos':'HLN, VTM, Le Soir, RTL', 'ULB/UAntwerpen':'VRT, RTBF, De Standaard', 'iVOX':'HLN, VTM', 'Dedicated':'LN24'};
+const P = (region,date,pollster,n,keys,vals)=>{ const values={}; keys.forEach((k,i)=>{ if(vals[i]!==null) values[k]=vals[i]; }); return {id:'b-'+region+'-'+date+'-'+pollster.slice(0,4),builtin:true,region,date,pollster,sponsor:SPONSORS[pollster]||'',n,values}; };
 const KV=['NVA','VB','VOORUIT','CDV','ANDERS','PVDA','GROEN','OTH'];
 const KW=['MR','PS','LE','PTB','ECOLO','DEFI','OTH'];
 const KB=['MR','PS','PTB','ECOLO','LE','DEFI','GROEN','TFA','NVA','ANDERS','VB','VOORUIT','PVDA','CDV','OTH'];
-const I='Ipsos', U='ULB/UAntwerpen', _=null;
+const I='Ipsos', U='ULB/UAntwerpen', IV='iVOX', D='Dedicated', _=null;
 const BUILTIN_POLLS = [
+  // De Grote Peiling (Ipsos voor HLN, VTM, Le Soir, RTL), veldwerk 12–16 dec. 2026, na de val van de federale regering
+  P('VL','2026-12-16',I,1000,KV,[22.2,30.0,16.3,13.0,3.8,6.9,6.6,1.2]),
+  // Flitspeiling iVOX voor HLN en VTM, 26 nov. 2026 (alleen Vlaanderen)
+  P('VL','2026-11-26',IV,1000,KV,[21.9,28.5,13.2,12.4,5.9,10.9,5.8,1.4]),
   P('VL','2026-09-15',I,1000,KV,[23.0,27.8,12.9,13.3,6.1,10.0,6.2,0.7]),
   P('VL','2026-06-09',I,1001,KV,[22.3,26.6,12.9,12.6,6.9,10.1,7.0,1.6]),
   P('VL','2026-04-05',U,2145,KV,[27.7,20.8,12.9,12.2,6.9,10.6,7.3,1.5]),
@@ -130,6 +137,9 @@ const BUILTIN_POLLS = [
   P('VL','2025-03-11',I,1000,KV,[25.5,25.7,14.3,11.7,6.0,10.0,6.6,0.2]),
   P('VL','2024-11-21',I,1000,KV,[24.6,23.5,15.5,13.3,7.2,7.9,6.9,1.1]),
   P('VL','2024-09-17',I,1000,KV,[26.7,23.2,14.8,11.3,6.8,8.9,6.5,1.8]),
+  P('WL','2026-12-16',I,1017,KW,[21.6,28.1,14.8,24.5,7.2,_,3.8]),
+  // Dedicated voor LN24, 5–16 nov. 2026: DéFI en andere niet gepubliceerd
+  P('WL','2026-11-16',D,598,KW,[19.1,27.1,16.1,18.2,8.2,_,_]),
   P('WL','2026-09-15',I,1000,KW,[20.3,29.0,17.6,18.9,8.9,_,5.3]),
   P('WL','2026-06-09',I,1002,KW,[20.1,29.0,20.2,16.8,8.1,_,5.8]),
   P('WL','2026-04-05',U,2126,KW,[20.0,24.9,19.3,18.6,6.8,_,10.4]),
@@ -141,6 +151,8 @@ const BUILTIN_POLLS = [
   P('WL','2025-03-11',I,1000,KW,[24.8,25.8,18.5,17.4,7.8,_,5.7]),
   P('WL','2024-11-21',I,1000,KW,[27.4,24.6,20.6,12.9,8.1,_,6.4]),
   P('WL','2024-09-17',I,1000,KW,[26.6,21.7,22.6,13.1,8.1,_,7.9]),
+  // Ipsos dec. 2026 Brussel: alleen de Franstalige partijen gepubliceerd; Vlaamse partijen, TFA en andere volgen de vorige peilingen
+  P('BXL','2026-12-16',I,600,KB,[16.6,15.9,24.0,7.7,10.7,5.4,_,_,_,_,_,_,_,_,_]),
   P('BXL','2026-09-15',I,600,KB,[15.5,20.3,21.4,9.9,9.5,5.2,3.4,1.3,4.8,0.2,3.4,1.9,1.8,0.0,1.4]),
   P('BXL','2026-06-09',I,602,KB,[13.9,18.3,24.8,8.9,9.4,6.0,2.8,1.9,5.1,1.2,3.0,1.1,1.5,0.4,1.7]),
   P('BXL','2026-04-05',U,1083,KB,[14.2,15.9,24.4,6.5,11.4,7.3,4.2,_,4.6,1.1,1.6,3.0,_,1.5,4.1]),

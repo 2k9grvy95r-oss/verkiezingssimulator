@@ -21,7 +21,7 @@ Open `index.html` via een lokale webserver, bijvoorbeeld `python3 -m http.server
 Buiten claude.ai worden eigen peilingen bewaard in `localStorage`.
 
 ## Bronnen
-FOD Binnenlandse Zaken (officiële uitslagen 2024), De Kamer (officiële uitslagen 2003–2019), Wikipedia (kieskringpagina's, regionale en Europese verkiezingen, peilingen sinds 2024).
+FOD Binnenlandse Zaken (officiële uitslagen 2024), De Kamer (officiële uitslagen 2003–2019), Wikipedia (kieskringpagina's, regionale en Europese verkiezingen, peilingen sinds 2024). Peilingen vanaf november 2026: De Grote Peiling (Ipsos voor HLN, VTM, Le Soir, RTL), de flitspeiling van iVOX voor HLN en VTM, en Dedicated voor LN24, met de regionale cijfers van [filipvanlaenen.github.io](https://filipvanlaenen.github.io/belgian_polls/) en de berichtgeving in de pers. Als een peiling niet alle partijen publiceert, tellen de ontbrekende partijen niet mee in het gemiddelde; in de modus ‘Laatste peiling’ worden ze aangevuld met het gemiddelde.
 
 ## Bekende beperkingen
 - Brussels Parlement, Franse taalgroep: het model geeft met de cijfers van 2024 MR 19 / PTB 16 in plaats van 20 / 15.

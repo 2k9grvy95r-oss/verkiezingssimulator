@@ -155,7 +155,7 @@ form.add label{display:flex;flex-direction:column;font-size:13px;color:var(--mut
     <div id="fParties" style="display:contents"></div>
     <button type="submit" class="on">Opslaan</button>
    </form>
-   <datalist id="pollsters"><option value="Ipsos"><option value="ULB/UAntwerpen"><option value="Kantar"><option value="Dedicated"><option value="Indiville"></datalist>
+   <datalist id="pollsters"><option value="Ipsos"><option value="ULB/UAntwerpen"><option value="Kantar"><option value="Dedicated"><option value="iVOX"><option value="Indiville"></datalist>
    <p class="small" id="formMsg"></p>
   </div>
  </div>
@@ -205,7 +205,7 @@ footer a{color:inherit}
  </div>
 </section>
 </main>
-<footer><div class="wrap">Uitslagen 2003–2024: FOD Binnenlandse Zaken (officiële brochures 2024), De Kamer (officiële uitslagen 2003–2014, fiche 09.02 en 09.03), Wikipedia (kieskringpagina's Kamer, regionale en Europese verkiezingen). Ingebouwde peilingen: Wikipedia, “Opinion polling for the next Belgian federal election” (Ipsos voor HLN/VTM/Le Soir/RTL; ULB-UAntwerpen voor VRT/RTBF/De Standaard). Eigen peilingen worden in deze pagina opgeslagen.</div></footer>
+<footer><div class="wrap">Uitslagen 2003–2024: FOD Binnenlandse Zaken (officiële brochures 2024), De Kamer (officiële uitslagen 2003–2014, fiche 09.02 en 09.03), Wikipedia (kieskringpagina's Kamer, regionale en Europese verkiezingen). Ingebouwde peilingen: Wikipedia, “Opinion polling for the next Belgian federal election”, en vanaf november 2026 de regionale cijfers van filipvanlaenen.github.io en de berichtgeving van HLN, La Libre en Le Soir (Ipsos voor HLN/VTM/Le Soir/RTL; iVOX voor HLN/VTM; Dedicated voor LN24; ULB-UAntwerpen voor VRT/RTBF/De Standaard). Eigen peilingen worden in deze pagina opgeslagen.</div></footer>
 
 <script src="model.js"></script>
 <script src="hist.js"></script>
@@ -233,12 +233,19 @@ function central(){
     if(st.mode==='res'){ sh={...M.REF[r]}; nEff=1e6; }
     else if(st.mode==='man'){ sh=normalize(st.man[r]||M.REF[r]); nEff=1500; }
     else if(st.mode==='last'){ const l=polls().filter(p=>p.region===r&&M.dnum(p.date)<=T).sort((a,b)=>b.date.localeCompare(a.date))[0];
-      if(l){ sh=normalize(M.normPoll(l)); nEff=l.n||800; info[r]=l.pollster+' '+l.date; } }
+      if(l){ sh=fillMissing(M.normPoll(l),r,T); nEff=l.n||800; info[r]=l.pollster+' '+l.date; } }
     else { const a=M.aggregate(polls(),r,T,{halfLife:+st.half,house:st.house,rating:st.rating}); if(a){ sh=a.shares; nEff=a.nEff; info[r]=a.count+' peilingen'; } }
     if(!sh){ sh={...M.REF[r]}; nEff=1e6; info[r]='geen peilingen: uitslag 2024'; }
     S[r]=sh; U[r]=st.mode==='res'?zero(sh):M.uncertainty(sh,nEff,+st.sys);
   }
   return {S,U,info};
+}
+// laatste peiling mist soms partijen: vul die aan met het gewogen gemiddelde, geschaald naar de resterende ruimte
+function fillMissing(x,r,T){
+  const miss=M.REGIONS[r].parties.filter(k=>x[k]==null); if(!miss.length) return normalize(x);
+  const a=M.aggregate(polls(),r,T,{halfLife:+st.half,house:false,rating:st.rating}), base=a?a.shares:M.REF[r];
+  const known=Object.values(x).reduce((t,v)=>t+(+v||0),0), want=miss.reduce((t,k)=>t+(base[k]||0),0), room=Math.max(0,100-known), o={...x};
+  miss.forEach(k=>o[k]=want>0?(base[k]||0)*room/want:0); return normalize(o);
 }
 function normalize(o){ const set=Object.keys(o), t=set.reduce((a,k)=>a+(+o[k]||0),0)||1, r={}; set.forEach(k=>r[k]=(+o[k]||0)*100/t); return r; }
 function zero(o){ const r={}; for(const k in o) r[k]=0; return r; }
@@ -517,7 +524,7 @@ function renderPolls(){
   $('trendNote').textContent=`Lijnen: gemiddelde zoals het op elk moment was; punten: individuele peilingen. Startpunt: ${M.REF_LABEL[st.reg]}. Bron nu: ${c.info[st.reg]||''}.`;
   const all=[...M.BUILTIN_POLLS,...own].filter(p=>p.region===st.reg).sort((a,b)=>b.date.localeCompare(a.date));
   $('pollTbl').innerHTML=`<tr><th>Datum</th><th>Peiler</th><th>n</th>${R.parties.map(p=>`<th>${esc(PN(p))}</th>`).join('')}<th></th></tr>`+(all.length?all.map(p=>{ const x=M.normPoll(p), ex=st.excl.includes(p.id);
-    return `<tr style="${ex?'opacity:.45':''}"><td>${esc(p.date)}</td><td>${esc(p.pollster)}${p.builtin?'':' <span class="mut small">eigen</span>'}</td><td>${esc(p.n||'')}</td>${R.parties.map(k=>`<td>${p.values[k]==null&&k!=='OTH'?'–':esc((x[k]||0).toFixed(1))}</td>`).join('')}<td><button class="x" data-ex="${esc(p.id)}">${ex?'Meetellen':'Negeren'}</button>${p.builtin?'':` <button class="x" data-del="${esc(p.id)}">Wissen</button>`}</td></tr>`; }).join(''):`<tr><td colspan="9" class="mut">Nog geen peilingen voor deze regio.</td></tr>`);
+    return `<tr style="${ex?'opacity:.45':''}"><td>${esc(p.date)}</td><td>${esc(p.pollster)}${p.builtin?'':' <span class="mut small">eigen</span>'}${p.sponsor?` <span class="mut small">${esc(p.sponsor)}</span>`:''}</td><td>${esc(p.n||'')}</td>${R.parties.map(k=>`<td>${x[k]==null?'–':esc((x[k]||0).toFixed(1))}</td>`).join('')}<td><button class="x" data-ex="${esc(p.id)}">${ex?'Meetellen':'Negeren'}</button>${p.builtin?'':` <button class="x" data-del="${esc(p.id)}">Wissen</button>`}</td></tr>`; }).join(''):`<tr><td colspan="9" class="mut">Nog geen peilingen voor deze regio.</td></tr>`);
   drawTrend();
 }
 const trendObs=new ResizeObserver(()=>res&&drawTrend()); trendObs.observe($('trend'));
