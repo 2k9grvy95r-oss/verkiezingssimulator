@@ -1,1 +1,28 @@
-# verkiezingssimulator
+# Verkiezingssimulator België
+
+Peilinggemiddelde → zetels per kieskring, voor alle Belgische parlementen:
+Kamer, Vlaams, Waals, Brussels (per taalgroep), Duitstalig en Europees Parlement.
+
+## Functies
+- Peilingen invoeren per regio (Vlaanderen, Wallonië, Brussel, Duitstalige Gemeenschap)
+- Gewogen gemiddelde in 538-stijl: halfwaardetijd, steekproefgewicht, gewicht per peiler, correctie voor huiseffecten
+- Swing van regio naar kieskring (proportioneel of uniform), D'Hondt met 5%-kiesdrempel
+- Monte-Carlosimulatie met 80%-intervallen en coalitiekansen
+- Uitslagen 2003–2024: Kamer per kieskring, de andere parlementen als totalen
+
+## Bestanden
+- `index.html` – interface
+- `model.js` – basisdata 2024, ingebouwde peilingen en rekenmodel (geen DOM, ook bruikbaar in Node)
+- `hist.js` – historische uitslagen 2003–2024
+
+## Lokaal draaien
+Open `index.html` via een lokale webserver, bijvoorbeeld `python3 -m http.server`.
+Buiten claude.ai worden eigen peilingen bewaard in `localStorage`.
+
+## Bronnen
+FOD Binnenlandse Zaken (officiële uitslagen 2024), De Kamer (officiële uitslagen 2003–2019), Wikipedia (kieskringpagina's, regionale en Europese verkiezingen, peilingen sinds 2024).
+
+## Bekende beperkingen
+- Brussels Parlement, Franse taalgroep: het model geeft met de cijfers van 2024 MR 19 / PTB 16 in plaats van 20 / 15.
+- Vóór 2014 zijn Brussel-Halle-Vilvoorde en Leuven samengenomen.
+- Waals Parlement wordt per provincie berekend (benadering van de apparentering).

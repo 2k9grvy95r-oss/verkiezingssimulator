@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verkiezingssimulator België</title>
+<meta name="claude:search" content="Verkiezingssimulator voor België: peilingen invoeren, een gewogen peilinggemiddelde in de stijl van FiveThirtyEight, en zetelprojecties per kieskring met D'Hondt en kiesdrempel. Dekt Kamer, Vlaams, Waals, Brussels en Duitstalig parlement en het Europees Parlement, met halfrond, kansintervallen uit een Monte-Carlosimulatie, een coalitiecalculator en alle uitslagen sinds 2003 per kieskring.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a3a3a3);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f3f3f3,#191919);--red:light-dark(#e4002b,#ff3355)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,4vw,34px);border-top:6px solid var(--ink);padding-top:14px;margin:48px 0 16px}
+h3{font-size:18px;margin:20px 0 8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 14px;border:2px solid var(--ink);background:var(--bg);font-weight:700}
+button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select,input{min-height:44px;padding:6px 10px;border:1px solid var(--mut);background:var(--bg);border-radius:0}
+.mut{color:var(--mut)}.small{font-size:13px}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+.sw{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:2px solid var(--ink)}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;padding:22px 0 14px}
+.top h1{font-size:clamp(32px,6vw,52px)}
+.top p{margin:4px 0 0;color:var(--mut)}
+.tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;border-bottom:4px solid transparent;flex:none;font-stretch:110%}
+.tabs button.on{background:none;color:var(--ink);border-bottom-color:var(--red)}
+#status{font-size:13px;color:var(--mut)}
+</style>
+<header><div class="wrap">
+ <div class="top"><div><h1>Verkiezingssimulator België</h1><p id="sub">Peilinggemiddelde → zetels per kieskring, met D'Hondt en kiesdrempel</p></div><div id="status">Berekenen…</div></div>
+ <nav class="tabs" id="tabs" aria-label="Parlement"></nav>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start;padding-top:24px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+#hemi{width:100%;height:auto;display:block}
+.lead{font-size:clamp(20px,3vw,28px);font-weight:700;font-stretch:108%;line-height:1.15;margin:0 0 6px}
+.bigrow{display:flex;flex-wrap:wrap;gap:18px 28px;margin:14px 0}
+.big b{display:block;font-size:44px;font-stretch:115%;font-weight:800;line-height:1}
+.big span{font-size:13px;color:var(--mut)}
+.bar{position:relative;height:10px;background:var(--soft)}
+.bar i{position:absolute;top:0;bottom:0;opacity:.35}.bar u{position:absolute;top:-3px;bottom:-3px;width:3px}
+td.d{font-weight:700}.up{color:#0a8a3a}.dn{color:var(--red)}
+</style>
+<main class="wrap">
+<section class="hero">
+ <div><svg id="hemi" viewBox="0 0 400 215" role="img" aria-label="Halfrond"></svg>
+  <p class="mut small" id="hemiNote"></p></div>
+ <div><p class="lead" id="lead"></p><div class="bigrow" id="bigs"></div><div class="scroll"><table id="seatTbl"></table></div></div>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);min-height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;font-weight:600;background:var(--bg)}
+.chip.on{border-color:var(--ink);background:var(--soft);color:var(--ink)}
+.coal{display:flex;flex-wrap:wrap;gap:20px 36px;margin-top:16px}
+</style>
+<section id="coalSec">
+ <h2>Coalitie bouwen</h2>
+ <p class="mut">Tik partijen aan. De kans op een meerderheid komt uit alle simulaties samen.</p>
+ <div class="chips" id="chips"></div>
+ <div class="coal" id="coal"></div>
+</section>
+
+<section>
+ <h2>Zetels per kieskring</h2>
+ <p class="mut small" id="distNote"></p>
+ <div class="scroll"><table id="distTbl"></table></div>
+</section>
+
+<style>
+.hrow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}
+.hrow b{font-stretch:110%}.hbar{display:flex;height:28px}
+.hbar span{height:100%;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.hrow.proj b{color:var(--red)}
+td.sel,th.sel{background:var(--soft)}
+</style>
+<section id="histSec">
+ <h2>Uitslagen 2003–2024</h2>
+ <p class="mut" id="histLead"></p>
+ <div id="histBars"></div>
+ <h3>Stemmen en zetels per verkiezing</h3>
+ <div class="scroll"><table id="histTbl"></table></div>
+ <h3>Detail <span id="histYearL"></span></h3>
+ <div class="chips" id="histYears" style="margin-bottom:10px"></div>
+ <div class="scroll"><table id="histDist"></table></div>
+ <p class="mut small" id="histNote"></p>
+</section>
+
+<style>
+.pt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+#trend{width:100%;height:340px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+form.add{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-items:end}
+form.add label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+.x{min-height:36px;padding:0 10px;border-width:1px;font-weight:600}
+</style>
+<section>
+ <h2>Peilingen en gemiddelde</h2>
+ <div class="pt"><span>Regio</span><div class="chips" id="regTabs"></div></div>
+ <svg id="trend" role="img" aria-label="Trend peilinggemiddelde"></svg>
+ <div class="legend" id="legend"></div>
+ <p class="mut small" id="trendNote"></p>
+ <div class="grid2">
+  <div><h3>Gemiddelde nu</h3><div class="scroll"><table id="avgTbl"></table></div></div>
+  <div><h3>Peiling toevoegen</h3>
+   <form class="add" id="addForm">
+    <label>Regio<select id="fReg"></select></label>
+    <label>Einde veldwerk<input type="date" id="fDate" required></label>
+    <label>Peiler<input id="fPollster" list="pollsters" required placeholder="Ipsos"></label>
+    <label>Opdrachtgever<input id="fSponsor" placeholder="HLN, VTM…"></label>
+    <label>Steekproef<input id="fN" type="number" min="50" step="1" value="1000"></label>
+    <div id="fParties" style="display:contents"></div>
+    <button type="submit" class="on">Opslaan</button>
+   </form>
+   <datalist id="pollsters"><option value="Ipsos"><option value="ULB/UAntwerpen"><option value="Kantar"><option value="Dedicated"><option value="Indiville"></datalist>
+   <p class="small" id="formMsg"></p>
+  </div>
+ </div>
+ <h3>Alle peilingen</h3>
+ <div class="scroll"><table id="pollTbl"></table></div>
+</section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.set label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.set small{font-weight:400;color:var(--mut)}
+.man{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 20px}
+.man label{display:grid;grid-template-columns:110px minmax(0,1fr) 46px;align-items:center;gap:8px;font-size:14px}
+input[type=range]{min-height:32px;border:0;padding:0;accent-color:var(--red)}
+</style>
+<section>
+ <h2>Instellingen</h2>
+ <div class="set">
+  <label>Bron van de scores<select id="sMode"><option value="avg">Gewogen gemiddelde</option><option value="last">Laatste peiling</option><option value="res">Uitslag 2024</option><option value="man">Eigen scenario</option></select><small>Waarop de projectie rust</small></label>
+  <label>Peildatum<input type="date" id="sDate"><small>Gemiddelde zoals het toen was</small></label>
+  <label>Halfwaardetijd (dagen)<input type="number" id="sHalf" min="7" max="720" value="90"><small>Een peiling van zo oud weegt half</small></label>
+  <label>Huiseffecten corrigeren<select id="sHouse"><option value="1">Ja</option><option value="0">Nee</option></select><small>Systematische afwijking per peiler</small></label>
+  <label>Swing naar kieskring<select id="sSwing"><option value="ratio">Proportioneel</option><option value="uniform">Uniform (procentpunten)</option></select></label>
+  <label>Peilingfout (pp)<input type="number" id="sSys" min="0" max="6" step="0.1" value="1.5"><small>Extra fout bovenop steekproef, voor een partij van 10%</small></label>
+  <label>Lokale ruis<input type="number" id="sLoc" min="0" max="0.3" step="0.01" value="0.06"><small>Relatieve afwijking per kieskring</small></label>
+  <label>Simulaties<select id="sN"><option>500</option><option selected>2000</option><option>5000</option></select></label>
+ </div>
+ <h3>Gewicht per peiler</h3>
+ <div class="set" id="raters"></div>
+ <div id="manBox" hidden><h3>Eigen scenario <span class="mut small">(% per regio, wordt herschaald naar 100)</span></h3><div id="man"></div></div>
+</section>
+
+<style>
+.meth{columns:2 320px;column-gap:32px}.meth p{margin:0 0 12px;break-inside:avoid}
+footer{border-top:2px solid var(--ink);margin-top:48px;padding:18px 0 40px;font-size:14px;color:var(--mut)}
+footer a{color:inherit}
+</style>
+<section>
+ <h2>Zo rekent het model</h2>
+ <div class="meth">
+  <p><b>Gemiddelde.</b> Per regio (Vlaanderen, Wallonië, Brussel, Duitstalige Gemeenschap) krijgt elke peiling een gewicht: halveren per halfwaardetijd, √(steekproef/1000) met een maximum van 2, en het gewicht van de peiler. Optioneel wordt per peiler het gemiddelde verschil met de andere peilingen in dezelfde periode afgetrokken (huiseffect, gekrompen naar nul bij weinig peilingen).</p>
+  <p><b>Van regio naar kieskring.</b> De verhouding tussen peiling en uitslag 2024 in de regio wordt toegepast op de uitslag 2024 van elke kieskring (proportionele swing), of als vast aantal procentpunten (uniform). Partijen die de peiling niet apart meet, volgen ‘andere’.</p>
+  <p><b>Zetels.</b> D'Hondt per kieskring met 5% kiesdrempel (Kamer, Vlaams, Waals, Brussels per taalgroep). Europees en Duitstalig: D'Hondt zonder drempel. Waals Parlement per provincie, wat de apparentering benadert.</p>
+  <p><b>Onzekerheid.</b> Een Monte-Carlosimulatie trekt per regio en partij een afwijking (steekproeffout op basis van de effectieve steekproef plus een vaste peilingfout) en per kieskring lokale ruis. De balken tonen het 80%-interval; het streepje is de mediaan.</p>
+  <p><b>Brussel en de Kamer.</b> In 2024 stonden Groen, Vooruit, cd&v en Open VLD in Brussel niet apart op voor de Kamer; hun peilingscore wordt opgeteld bij Ecolo, PS, Les Engagés en MR. PVDA en PTB tellen in de Kamer samen als PVDA-PTB.</p>
+  <p><b>Beperkingen.</b> Peilingen in Wallonië meten DéFI zelden, dus DéFI volgt ‘andere’ daar. Het Franstalig Europees kiescollege volgt de Waalse peiling. Met de stemcijfers van 2024 geeft het model alle zetels exact terug, behalve in de Franse taalgroep van Brussel (MR 19 i.p.v. 20, PTB 16 i.p.v. 15).</p>
+ </div>
+</section>
+</main>
+<footer><div class="wrap">Uitslagen 2003–2024: FOD Binnenlandse Zaken (officiële brochures 2024), De Kamer (officiële uitslagen 2003–2014, fiche 09.02 en 09.03), Wikipedia (kieskringpagina's Kamer, regionale en Europese verkiezingen). Ingebouwde peilingen: Wikipedia, “Opinion polling for the next Belgian federal election” (Ipsos voor HLN/VTM/Le Soir/RTL; ULB-UAntwerpen voor VRT/RTBF/De Standaard). Eigen peilingen worden in deze pagina opgeslagen.</div></footer>
+
+<script src="model.js"></script>
+<script src="hist.js"></script>
+<script>
+{
+const M=window.ElecModel, $=id=>document.getElementById(id), HIST=window.ElecHist.build(M), HN=window.ElecHist.histName;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+const PN=p=>M.PARTIES[p]?.n||p, PC=p=>M.PARTIES[p]?.c||'#999';
+const LS='bevsim-v1';
+let st={parl:'KAMER',reg:'VL',mode:'avg',date:today,half:90,house:true,swing:'ratio',sys:1.5,loc:0.06,n:2000,rating:{},excl:[],coal:{},man:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+const hot=window.claude?.hot;
+let own=[], db=null, dbState='laden', res=null, busy=0;
+
+function save(){ try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){} hot?.snapshot?.(()=>st); }
+function polls(){ return [...M.BUILTIN_POLLS,...own].filter(p=>!st.excl.includes(p.id)); }
+function pnameParl(parl,p){ return (M.PARLS[parl].mergeName||{})[p]||PN(p); }
+
+// ---------- centrale scores ----------
+function central(){
+  const T=M.dnum(st.date||today), S={}, U={}, info={};
+  for(const r in M.REGIONS){
+    let sh=null,nEff=0;
+    if(st.mode==='res'){ sh={...M.REF[r]}; nEff=1e6; }
+    else if(st.mode==='man'){ sh=normalize(st.man[r]||M.REF[r]); nEff=1500; }
+    else if(st.mode==='last'){ const l=polls().filter(p=>p.region===r&&M.dnum(p.date)<=T).sort((a,b)=>b.date.localeCompare(a.date))[0];
+      if(l){ sh=normalize(M.normPoll(l)); nEff=l.n||800; info[r]=l.pollster+' '+l.date; } }
+    else { const a=M.aggregate(polls(),r,T,{halfLife:+st.half,house:st.house,rating:st.rating}); if(a){ sh=a.shares; nEff=a.nEff; info[r]=a.count+' peilingen'; } }
+    if(!sh){ sh={...M.REF[r]}; nEff=1e6; info[r]='geen peilingen: uitslag 2024'; }
+    S[r]=sh; U[r]=st.mode==='res'?zero(sh):M.uncertainty(sh,nEff,+st.sys);
+  }
+  return {S,U,info};
+}
+function normalize(o){ const set=Object.keys(o), t=set.reduce((a,k)=>a+(+o[k]||0),0)||1, r={}; set.forEach(k=>r[k]=(+o[k]||0)*100/t); return r; }
+function zero(o){ const r={}; for(const k in o) r[k]=0; return r; }
+
+// ---------- simulatie ----------
+function run(){
+  const my=++busy; $('status').textContent='Berekenen…';
+  setTimeout(()=>{
+    if(my!==busy) return;
+    const c=central(), base=M.project(c.S,{mode:st.swing});
+    const sims=st.mode==='res'?[base]:M.simulate(c.S,c.U,{n:+st.n,mode:st.swing,local:+st.loc,seed:11});
+    res={c,base,sims}; render();
+    $('status').textContent=(st.mode==='res'?'Uitslag 2024':sims.length+' simulaties')+' · '+(dbState);
+  },20);
+}
+
+// ---------- render ----------
+function stats(parl){
+  const P=M.PARLS[parl], keys=new Set();
+  res.sims.forEach(s=>Object.keys(s[parl].totals).forEach(k=>keys.add(k)));
+  Object.keys(M.SEATS2024[parl]).forEach(k=>keys.add((P.merge||{})[k]||k));
+  const out=[...keys].map(p=>{ const a=res.sims.map(s=>s[parl].totals[p]||0);
+    return {p,med:M.quant(a,.5),lo:M.quant(a,.1),hi:M.quant(a,.9),mean:a.reduce((x,y)=>x+y,0)/a.length,pin:a.filter(x=>x>0).length/a.length,prev:seats24(parl,p)}; });
+  return out.filter(o=>o.hi>0||o.prev>0).sort((a,b)=>b.mean-a.mean||b.prev-a.prev);
+}
+function seats24(parl,p){ const P=M.PARLS[parl]; let s=0; for(const k in M.SEATS2024[parl]) if(((P.merge||{})[k]||k)===p) s+=M.SEATS2024[parl][k]; return s; }
+
+function render(){
+  const P=M.PARLS[st.parl], S=stats(st.parl);
+  $('tabs').innerHTML=Object.keys(M.PARLS).map(k=>`<button class="${k===st.parl?'on':''}" data-p="${k}">${esc(M.PARLS[k].short)}</button>`).join('');
+  // lead
+  const top=S.slice(0,3).map(s=>`${pnameParl(st.parl,s.p)} ${s.med}`).join(', ');
+  $('lead').textContent=`${P.n}: ${top}`;
+  const big=S[0];
+  $('bigs').innerHTML=[ [P.seats,'zetels'], P.maj?[P.maj,'nodig voor meerderheid']:null, big?[big.med,'grootste: '+pnameParl(st.parl,big.p)]:null ].filter(Boolean).map(([v,l])=>`<div class="big"><b>${v}</b><span>${esc(l)}</span></div>`).join('');
+  const prevL=P.prev?P.prev.label:null;
+  $('seatTbl').innerHTML=`<tr><th>Partij</th><th>2024</th>${prevL?`<th>${prevL}</th>`:''}<th>Projectie</th><th>80%</th><th style="width:30%"></th><th>Δ</th></tr>`+
+   S.map(s=>{const d=s.med-s.prev; return `<tr><td><span class="sw" style="background:${PC(s.p)}"></span>${esc(pnameParl(st.parl,s.p))}</td><td>${s.prev}</td>${prevL?`<td>${P.prev.seats[s.p]||0}</td>`:''}<td class="d">${s.med}</td><td class="mut">${s.lo}–${s.hi}</td><td><div class="bar"><i style="left:${s.lo/maxS(S)*100}%;width:${(s.hi-s.lo)/maxS(S)*100}%;background:${PC(s.p)}"></i><u style="left:${s.med/maxS(S)*100}%;background:${PC(s.p)}"></u></div></td><td class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d}</td></tr>`}).join('');
+  drawHemi(S,P);
+  $('hemiNote').textContent=(P.note?P.note+' ':'')+'Mediaan per partij; het totaal kan door afronding licht afwijken van '+P.seats+'.';
+  renderCoal(S,P); renderDist(P); renderHist(S,P); renderPolls(); renderSettings();
+}
+
+// ---------- historiek ----------
+function mergeP(P,p){ return (P.merge||{})[p]||p; }
+function histTot(parl,y){ const P=M.PARLS[parl], v={}, s={}; let tv=0;
+  HIST[parl][y].forEach(d=>{ for(const p in d.v){ const q=mergeP(P,p); v[q]=(v[q]||0)+d.v[p]; tv+=d.v[p]; } for(const p in d.s){ const q=mergeP(P,p); s[q]=(s[q]||0)+d.s[p]; } });
+  const pc={}; for(const p in v) pc[p]=v[p]/tv*100; return {pc,s}; }
+function renderHist(S,P){
+  const parl=st.parl, years=Object.keys(HIST[parl]).sort();
+  if(!st.hy||!HIST[parl][st.hy]) st.hy=years[years.length-1];
+  const tots={}; years.forEach(y=>tots[y]=histTot(parl,y));
+  $('histLead').textContent=`${P.n}: zetels per verkiezing sinds ${years[0]}, met de huidige projectie bovenaan.`;
+  const bar=(s,lab,cls,tot)=>{ const ps=Object.keys(s).filter(p=>s[p]>0).sort((a,b)=>M.ORDER.indexOf(a)-M.ORDER.indexOf(b));
+    return `<div class="hrow ${cls}"><b>${lab}</b><div class="hbar">${ps.map(p=>`<span title="${esc(pnameParl(parl,p))}: ${s[p]}" style="width:${s[p]/tot*100}%;background:${PC(p)}">${s[p]/tot>0.035?s[p]:''}</span>`).join('')}</div></div>`; };
+  const proj={}; S.forEach(o=>proj[o.p]=o.med);
+  const projTot=Object.values(proj).reduce((a,b)=>a+b,0)||P.seats;
+  $('histBars').innerHTML=bar(proj,'Nu','proj',projTot)+[...years].reverse().map(y=>bar(tots[y].s,y,'',Object.values(tots[y].s).reduce((a,b)=>a+b,0))).join('');
+  // tabel partij × jaar
+  const parties=new Set(); years.forEach(y=>Object.keys(tots[y].pc).forEach(p=>{ if(p!=='OTH'&&(tots[y].pc[p]>=1||tots[y].s[p])) parties.add(p); }));
+  const ps=[...parties].sort((a,b)=>(tots[years[years.length-1]].pc[b]||0)-(tots[years[years.length-1]].pc[a]||0));
+  $('histTbl').innerHTML=`<tr><th>Partij</th>${years.map(y=>`<th class="${y===st.hy?'sel':''}">${y}</th>`).join('')}<th>Projectie</th></tr>`+
+    ps.map(p=>`<tr><td><span class="sw" style="background:${PC(p)}"></span>${esc(pnameParl(parl,p))}</td>${years.map(y=>{ const v=tots[y].pc[p]; return `<td class="${y===st.hy?'sel':''}">${v==null?'<span class="mut">–</span>':`${v.toFixed(1)}% <b>${tots[y].s[p]||0}</b>`}</td>`; }).join('')}<td><b>${proj[p]??'–'}</b></td></tr>`).join('')+
+    `<tr><td class="mut">Andere</td>${years.map(y=>`<td class="mut ${y===st.hy?'sel':''}">${(tots[y].pc.OTH||0).toFixed(1)}%</td>`).join('')}<td></td></tr>`;
+  // detail per kieskring
+  $('histYears').innerHTML=years.map(y=>`<button class="chip ${y===st.hy?'on':''}" data-hy="${y}">${y}</button>`).join('');
+  $('histYearL').textContent=st.hy;
+  const D=HIST[parl][st.hy], dp=new Set(); D.forEach(d=>Object.keys(d.v).forEach(p=>{ if(p!=='OTH') dp.add(p); }));
+  const dps=[...dp].sort((a,b)=>M.ORDER.indexOf(a)-M.ORDER.indexOf(b));
+  $('histDist').innerHTML=`<tr><th>${D.length>1?'Kieskring':''}</th><th>Zetels</th>${dps.map(p=>`<th><span class="sw" style="background:${PC(p)}"></span>${esc(HN(M,p,st.hy))}</th>`).join('')}</tr>`+
+    D.map(d=>{ const t=Object.values(d.v).reduce((a,b)=>a+b,0); return `<tr><td>${esc(d.n)}</td><td>${d.seats}</td>${dps.map(p=>d.v[p]==null?'<td class="mut">–</td>':`<td><b>${d.s[p]||0}</b> <span class="mut small">${(d.v[p]/t*100).toFixed(1)}%</span></td>`).join('')}</tr>`; }).join('');
+  $('histNote').textContent=parl==='KAMER'
+    ?'Partijnamen zoals ze toen op de lijst stonden. Vóór 2014 waren Brussel-Halle-Vilvoorde en Leuven aparte kieskringen met lijstverbinding; hier samengenomen. Waals-Brabant 2019: alleen de partijen met zetels zijn uitgesplitst. In Brussel stonden Vlaamse partijen in 2019 en 2024 deels op gezamenlijke lijsten.'
+    :'Percentages over het hele parlement of kiescollege; ‘andere’ is het verschil tot 100%. Partijnamen zoals ze toen heetten.';
+}
+function maxS(S){ return Math.max(...S.map(s=>s.hi),1); }
+
+function drawHemi(S,P){
+  const N=P.seats, rows=N<=30?3:N<=80?5:N<=130?7:8, r0=0.42, rad=[...Array(rows)].map((_,i)=>r0+(1-r0)*i/(rows-1));
+  const tot=rad.reduce((a,b)=>a+b,0); let cnt=rad.map(r=>Math.round(N*r/tot)); let diff=N-cnt.reduce((a,b)=>a+b,0); cnt[rows-1]+=diff;
+  const pts=[]; rad.forEach((r,i)=>{ const n=cnt[i]; for(let j=0;j<n;j++){ const a=Math.PI*(1-(n===1?.5:j/(n-1))); pts.push({a,x:200+185*r*Math.cos(a),y:200-185*r*Math.sin(a)}); }});
+  pts.sort((p,q)=>q.a-p.a);
+  const meds=[...S].sort((a,b)=>M.ORDER.indexOf(a.p)-M.ORDER.indexOf(b.p)); let k=0; const col=[];
+  meds.forEach(s=>{ for(let i=0;i<s.med&&k<N;i++,k++) col.push(PC(s.p)); });
+  while(col.length<N) col.push('var(--line)');
+  const sz=N>100?4.6:N>60?6.2:N>20?8:12;
+  $('hemi').innerHTML=pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${sz}" fill="${col[i]}"/>`).join('')+(P.maj?`<line x1="200" y1="8" x2="200" y2="210" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="3 3"/>`:'');
+}
+
+function renderCoal(S,P){
+  $('coalSec').hidden=!P.maj;
+  if(!P.maj) return;
+  const sel=st.coal[st.parl]||[];
+  $('chips').innerHTML=S.map(s=>`<button class="chip ${sel.includes(s.p)?'on':''}" data-c="${s.p}"><span class="sw" style="background:${PC(s.p)}"></span>${esc(pnameParl(st.parl,s.p))} <span class="mut">${s.med}</span></button>`).join('');
+  if(!sel.length){ $('coal').innerHTML='<p class="mut">Nog geen partijen gekozen.</p>'; return; }
+  const sums=res.sims.map(s=>sel.reduce((a,p)=>a+(s[st.parl].totals[p]||0),0));
+  const med=M.quant(sums,.5), pr=sums.filter(x=>x>=P.maj).length/sums.length;
+  let extra='';
+  if(P.groups){ P.districts.forEach((d,i)=>{ const g=res.sims.map(s=>sel.reduce((a,p)=>a+(s[st.parl].districts[i].seats[p]||0),0)); const ok=g.filter(x=>x>=d.maj).length/g.length; extra+=big2(M.quant(g,.5)+' / '+d.seats,d.n+' · kans meerderheid '+pct(ok)); });
+    const all=res.sims.filter(s=>P.districts.every((d,i)=>sel.reduce((a,p)=>a+(s[st.parl].districts[i].seats[p]||0),0)>=d.maj)).length/res.sims.length; extra+=big2(pct(all),'meerderheid in beide taalgroepen'); }
+  if(st.parl==='KAMER'){ const idx=P.districts.map((d,i)=>d.reg==='VL'?i:-1).filter(i=>i>=0), nl=idx.reduce((a,i)=>a+P.districts[i].seats,0);
+    const g=res.sims.map(s=>idx.reduce((a,i)=>a+sel.reduce((b,p)=>b+(s.KAMER.districts[i].seats[p==='PTB'?'PVDA':p]||0),0),0));
+    extra+=big2(M.quant(g,.5)+' / '+nl,'Vlaamse kieskringen · kans meerderheid '+pct(g.filter(x=>x>=Math.floor(nl/2)+1).length/g.length)); }
+  const s24=sel.reduce((a,p)=>a+seats24(st.parl,p),0);
+  $('coal').innerHTML=big2(med+' / '+P.seats,'zetels (mediaan) · 2024: '+s24)+big2(pct(pr),'kans op '+P.maj+' of meer')+extra;
+}
+const big2=(v,l)=>`<div class="big"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+const pct=x=>x>=.995?'>99%':x<=.005?'<1%':Math.round(x*100)+'%';
+
+function renderDist(P){
+  const parties=new Set(); res.base[st.parl].districts.forEach(d=>Object.keys(d.shares).forEach(p=>{ if(p!=='OTH') parties.add(p); }));
+  const ps=[...parties].sort((a,b)=>M.ORDER.indexOf(a)-M.ORDER.indexOf(b));
+  const med=(i,p)=>M.quant(res.sims.map(s=>s[st.parl].districts[i].seats[p]||0),.5);
+  $('distNote').textContent='Per cel: mediaan zetels en verwachte stemmen in %. Grijs: onder de kiesdrempel.';
+  $('distTbl').innerHTML=`<tr><th>Kieskring</th><th>Zetels</th>${ps.map(p=>`<th><span class="sw" style="background:${PC(p)}"></span>${esc(PN(p))}</th>`).join('')}</tr>`+
+   P.districts.map((d,i)=>{ const b=res.base[st.parl].districts[i]; return `<tr><td>${esc(d.n)}</td><td>${d.seats}</td>${ps.map(p=>{ const sh=b.shares[p]; if(sh==null) return '<td class="mut">–</td>'; const m=med(i,p); return `<td class="${sh<d.thr?'mut':''}"><b>${m}</b> <span class="mut small">${sh.toFixed(1)}%</span></td>`; }).join('')}</tr>`; }).join('');
+}
+
+// ---------- peilingen ----------
+function renderPolls(){
+  $('regTabs').innerHTML=Object.keys(M.REGIONS).map(r=>`<button class="chip ${r===st.reg?'on':''}" data-r="${r}">${esc(M.REGIONS[r].n)}</button>`).join('');
+  const R=M.REGIONS[st.reg], c=res.c;
+  $('avgTbl').innerHTML=`<tr><th>Partij</th><th>Nu</th><th>± (1σ)</th><th>2024</th><th>Δ</th></tr>`+R.parties.map(p=>{ const v=c.S[st.reg][p]||0, r=M.REF[st.reg][p]||0, d=v-r; return `<tr><td><span class="sw" style="background:${PC(p)}"></span>${esc(PN(p))}</td><td class="d">${v.toFixed(1)}</td><td class="mut">${(c.U[st.reg][p]||0).toFixed(1)}</td><td>${r.toFixed(1)}</td><td class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d.toFixed(1)}</td></tr>`; }).join('');
+  $('trendNote').textContent=`Lijnen: gemiddelde zoals het op elk moment was; punten: individuele peilingen. Startpunt: ${M.REF_LABEL[st.reg]}. Bron nu: ${c.info[st.reg]||''}.`;
+  const all=[...M.BUILTIN_POLLS,...own].filter(p=>p.region===st.reg).sort((a,b)=>b.date.localeCompare(a.date));
+  $('pollTbl').innerHTML=`<tr><th>Datum</th><th>Peiler</th><th>n</th>${R.parties.map(p=>`<th>${esc(PN(p))}</th>`).join('')}<th></th></tr>`+(all.length?all.map(p=>{ const x=M.normPoll(p), ex=st.excl.includes(p.id);
+    return `<tr style="${ex?'opacity:.45':''}"><td>${esc(p.date)}</td><td>${esc(p.pollster)}${p.builtin?'':' <span class="mut small">eigen</span>'}</td><td>${esc(p.n||'')}</td>${R.parties.map(k=>`<td>${p.values[k]==null&&k!=='OTH'?'–':esc((x[k]||0).toFixed(1))}</td>`).join('')}<td><button class="x" data-ex="${esc(p.id)}">${ex?'Meetellen':'Negeren'}</button>${p.builtin?'':` <button class="x" data-del="${esc(p.id)}">Wissen</button>`}</td></tr>`; }).join(''):`<tr><td colspan="9" class="mut">Nog geen peilingen voor deze regio.</td></tr>`);
+  drawTrend();
+}
+const trendObs=new ResizeObserver(()=>res&&drawTrend()); trendObs.observe($('trend'));
+function drawTrend(){
+  const svg=$('trend'), W=svg.clientWidth||600, H=svg.clientHeight||340, pad={l:34,r:12,t:10,b:24};
+  const R=M.REGIONS[st.reg], ps=polls().filter(p=>p.region===st.reg);
+  const t0=M.dnum('2024-06-09'), t1=M.dnum(st.date||today);
+  const pts=[]; for(let t=t0+14;t<=t1;t+=14) pts.push(t); if(pts[pts.length-1]!==t1) pts.push(t1);
+  const ser=[{t:t0,s:M.REF[st.reg]}]; pts.forEach(t=>{ const a=M.aggregate(ps,st.reg,t,{halfLife:+st.half,house:st.house,rating:st.rating}); if(a) ser.push({t,s:a.shares}); });
+  let ymax=5; ser.forEach(o=>R.parties.forEach(p=>ymax=Math.max(ymax,o.s[p]||0))); ps.forEach(p=>{const x=M.normPoll(p); R.parties.forEach(k=>ymax=Math.max(ymax,x[k]||0));}); ymax=Math.ceil(ymax/5)*5;
+  const X=t=>pad.l+(t-t0)/Math.max(1,t1-t0)*(W-pad.l-pad.r), Y=v=>pad.t+(1-v/ymax)*(H-pad.t-pad.b);
+  let g=''; for(let v=0;v<=ymax;v+=5){ g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pad.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`; }
+  for(let y=2024;y<=2030;y++){ const t=M.dnum(y+'-01-01'); if(t>t0&&t<t1) g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--line)"/><text x="${X(t)+4}" y="${H-6}" font-size="12" fill="var(--mut)">${y}</text>`; }
+  R.parties.filter(p=>p!=='OTH').forEach(p=>{
+    g+=`<polyline fill="none" stroke="${PC(p)}" stroke-width="2.5" points="${ser.map(o=>X(o.t).toFixed(1)+','+Y(o.s[p]||0).toFixed(1)).join(' ')}"/>`;
+    ps.forEach(q=>{ if(q.values[p]==null) return; const x=M.normPoll(q); g+=`<circle cx="${X(M.dnum(q.date)).toFixed(1)}" cy="${Y(x[p]).toFixed(1)}" r="3" fill="${PC(p)}" opacity=".45"/>`; });
+  });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML=g;
+  $('legend').innerHTML=R.parties.filter(p=>p!=='OTH').map(p=>`<span><span class="sw" style="background:${PC(p)}"></span>${esc(PN(p))}</span>`).join('');
+}
+
+// ---------- instellingen ----------
+function renderSettings(){
+  $('sMode').value=st.mode; $('sDate').value=st.date; $('sHalf').value=st.half; $('sHouse').value=st.house?'1':'0'; $('sSwing').value=st.swing; $('sSys').value=st.sys; $('sLoc').value=st.loc; $('sN').value=String(st.n);
+  const names=[...new Set([...M.BUILTIN_POLLS,...own].map(p=>p.pollster))];
+  if($('raters').dataset.k!==names.join('|')){ $('raters').dataset.k=names.join('|');
+    $('raters').innerHTML=names.map(n=>`<label>${esc(n)}<input type="number" min="0" max="3" step="0.1" data-rate="${esc(n)}" value="${st.rating[n]??1}"></label>`).join(''); }
+  if($('man').dataset.mode!==st.mode || !$('man').innerHTML){ $('man').dataset.mode=st.mode;
+    if(st.mode==='man'){ $('man').innerHTML=Object.keys(M.REGIONS).map(r=>{ const cur=st.man[r]||res.c.S[r]; return `<h3>${esc(M.REGIONS[r].n)}</h3><div class="man">${M.REGIONS[r].parties.map(p=>`<label><span><span class="sw" style="background:${PC(p)}"></span>${esc(PN(p))}</span><input type="range" min="0" max="45" step="0.1" data-man="${r}|${p}" value="${(cur[p]||0).toFixed(1)}"><output>${(cur[p]||0).toFixed(1)}</output></label>`).join('')}</div>`; }).join(''); }
+    else $('man').innerHTML='';
+  }
+  $('manBox').hidden=st.mode!=='man';
+}
+function formParties(){ const r=$('fReg').value||'VL'; $('fParties').innerHTML=M.REGIONS[r].parties.map(p=>`<label>${esc(PN(p))} %<input type="number" step="0.1" min="0" max="100" id="fp-${r}-${p}" data-fp="${p}"></label>`).join(''); }
+$('fReg').innerHTML=Object.keys(M.REGIONS).map(r=>`<option value="${r}">${esc(M.REGIONS[r].n)}</option>`).join('');
+$('fDate').value=today; formParties();
+
+// ---------- events ----------
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.p){ st.parl=b.dataset.p; save(); render(); }
+  else if(b.dataset.r){ st.reg=b.dataset.r; save(); renderPolls(); }
+  else if(b.dataset.c){ const s=st.coal[st.parl]||[]; st.coal[st.parl]=s.includes(b.dataset.c)?s.filter(x=>x!==b.dataset.c):[...s,b.dataset.c]; save(); renderCoal(stats(st.parl),M.PARLS[st.parl]); }
+  else if(b.dataset.ex){ const id=b.dataset.ex; st.excl=st.excl.includes(id)?st.excl.filter(x=>x!==id):[...st.excl,id]; save(); run(); }
+  else if(b.dataset.del){ delPoll(b.dataset.del); }
+  else if(b.dataset.hy){ st.hy=b.dataset.hy; save(); renderHist(stats(st.parl),M.PARLS[st.parl]); }
+});
+const setters={sMode:v=>{st.mode=v; if(v==='man'&&!Object.keys(st.man).length&&res) st.man=JSON.parse(JSON.stringify(res.c.S));},sDate:v=>st.date=v||today,sHalf:v=>st.half=Math.max(7,+v||90),sHouse:v=>st.house=v==='1',sSwing:v=>st.swing=v,sSys:v=>st.sys=+v,sLoc:v=>st.loc=+v,sN:v=>st.n=+v};
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(setters[t.id]){ setters[t.id](t.value); save(); run(); }
+  else if(t.dataset.rate){ st.rating[t.dataset.rate]=+t.value; save(); run(); }
+  else if(t.id==='fReg') formParties();
+  else if(t.dataset.man){ save(); run(); }
+});
+document.addEventListener('input',e=>{ const t=e.target; if(t.dataset.man){ const [r,p]=t.dataset.man.split('|'); st.man[r]=st.man[r]||{...res.c.S[r]}; st.man[r][p]=+t.value; t.nextElementSibling.textContent=(+t.value).toFixed(1); } });
+
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const region=$('fReg').value, values={}; let sum=0;
+  document.querySelectorAll('[data-fp]').forEach(i=>{ if(i.value!==''){ values[i.dataset.fp]=+i.value; sum+=+i.value; } });
+  if(Object.keys(values).length<2){ msg('Vul minstens twee partijen in.',1); return; }
+  const id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const poll={id,region,date:$('fDate').value,pollster:$('fPollster').value.trim(),sponsor:$('fSponsor').value.trim(),n:+$('fN').value||800,values,created:new Date().toISOString()};
+  try{ await storePoll(poll); msg(`Opgeslagen (${region}, ${poll.date}).`+(Math.abs(sum-100)>3?` Let op: de som is ${sum.toFixed(1)}%; het model herschaalt naar 100.`:'')); document.querySelectorAll('[data-fp]').forEach(i=>i.value=''); }
+  catch(err){ msg('Opslaan mislukt: '+(err&&err.message||err),1); }
+});
+function msg(t,bad){ $('formMsg').textContent=t; $('formMsg').style.color=bad?'var(--red)':''; }
+
+// ---------- opslag ----------
+function localOwn(){ try{return JSON.parse(localStorage.getItem(LS+'-polls')||'[]')}catch(e){return []} }
+async function storePoll(p){
+  if(db){ await db.doc('polls/'+p.id).set(p); }
+  else { own=[...own,p]; try{localStorage.setItem(LS+'-polls',JSON.stringify(own))}catch(e){} run(); }
+}
+async function delPoll(id){
+  if(db){ try{ await db.doc('polls/'+id).delete(); }catch(e){ msg('Wissen mislukt.',1); } }
+  else { own=own.filter(p=>p.id!==id); try{localStorage.setItem(LS+'-polls',JSON.stringify(own))}catch(e){} run(); }
+}
+function valid(p){ return p&&M.REGIONS[p.region]&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&p.values&&typeof p.values==='object'; }
+
+own=localOwn();
+hot?.ready?hot.ready(d=>{ if(d&&d.parl) Object.assign(st,d); run(); }):run();
+
+const timer=setTimeout(()=>{ if(dbState==='laden'){ dbState='peilingen lokaal bewaard'; run(); } },10000);
+window.claude?.use?.('db').then(d=>{
+  if(!d){ clearTimeout(timer); dbState='peilingen lokaal bewaard'; run(); return; }
+  db=d;
+  db.collection('polls').onSnapshot(s=>{ clearTimeout(timer); own=s.docs.map(x=>({...x.data(),id:x.data().id||x.id})).filter(valid); dbState='peilingen gedeeld opgeslagen'; run(); },
+    ()=>{ clearTimeout(timer); dbState='opslag niet bereikbaar'; db=null; run(); });
+}).catch(()=>{ dbState='peilingen lokaal bewaard'; });
+}
+</script>
+</body>
+</html>
