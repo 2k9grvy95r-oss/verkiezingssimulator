@@ -239,7 +239,18 @@ let own=[], db=null, dbState='laden', res=null, busy=0;
 
 function save(){ try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){} hot?.snapshot?.(()=>st); }
 function polls(){ return [...M.BUILTIN_POLLS,...own].filter(p=>!st.excl.includes(p.id)); }
-function pnameParl(parl,p){ return (M.PARLS[parl].mergeName||{})[p]||PN(p); }
+function pnameParl(parl,p){ return (PARL(parl).mergeName||{})[p]||PN(p); }
+
+// ---------- Europees: elk kiescollege als eigen 'parlement' ----------
+const EU_KEYS=[], VP={}, VS24={};
+M.PARLS.EU.districts.forEach((d,i)=>{ const k='EU_'+d.id; EU_KEYS.push(d.id);
+  VP[k]={n:d.n+' (Europees Parlement)',short:d.n,seats:d.seats,maj:null,districts:[d],src:i,
+    note:d.id==='FR'?'Volgt de Waalse peiling (Brusselse Franstaligen niet apart).':d.id==='DG'?'Eén zetel: gaat naar de grootste partij.':''};
+  HIST[k]={}; for(const y in HIST.EU){ const h=HIST.EU[y].find(x=>x.n===d.n); if(h) HIST[k][y]=[h]; }
+  VS24[k]={...(HIST.EU['2024'].find(x=>x.n===d.n)||{s:{}}).s}; });
+const PARL=k=>VP[k]||M.PARLS[k], SEATS24=k=>VS24[k]||M.SEATS2024[k];
+const euSel=()=>st.eu||'NL', view=()=>st.parl==='EU'&&EU_KEYS.includes(euSel())?'EU_'+euSel():st.parl;
+function addColleges(r){ for(const k in VP){ const d=r.EU.districts[VP[k].src]; r[k]={totals:d.seats,districts:[d]}; } return r; }
 
 // ---------- centrale scores ----------
 function central(){
@@ -274,6 +285,7 @@ function run(){
     if(my!==busy) return;
     const c=central(), base=M.project(c.S,{mode:st.swing});
     const sims=st.mode==='res'?[base]:M.simulate(c.S,c.U,{n:+st.n,mode:st.swing,local:+st.loc,seed:11});
+    addColleges(base); sims.forEach(s=>s!==base&&addColleges(s));
     res={c,base,sims}; render();
     $('status').textContent=(st.mode==='res'?'Uitslag 2024':sims.length+' simulaties')+' · '+(dbState);
   },20);
@@ -281,31 +293,32 @@ function run(){
 
 // ---------- render ----------
 function stats(parl){
-  const P=M.PARLS[parl], keys=new Set();
+  const P=PARL(parl), keys=new Set();
   res.sims.forEach(s=>Object.keys(s[parl].totals).forEach(k=>keys.add(k)));
-  Object.keys(M.SEATS2024[parl]).forEach(k=>keys.add((P.merge||{})[k]||k));
+  Object.keys(SEATS24(parl)).forEach(k=>keys.add((P.merge||{})[k]||k));
   const out=[...keys].map(p=>{ const a=res.sims.map(s=>s[parl].totals[p]||0);
     return {p,med:M.quant(a,.5),lo:M.quant(a,.1),hi:M.quant(a,.9),mean:a.reduce((x,y)=>x+y,0)/a.length,pin:a.filter(x=>x>0).length/a.length,prev:seats24(parl,p)}; });
   return out.filter(o=>o.hi>0||o.prev>0).sort((a,b)=>b.mean-a.mean||b.prev-a.prev);
 }
-function seats24(parl,p){ const P=M.PARLS[parl]; let s=0; for(const k in M.SEATS2024[parl]) if(((P.merge||{})[k]||k)===p) s+=M.SEATS2024[parl][k]; return s; }
+function seats24(parl,p){ const P=PARL(parl), S=SEATS24(parl); let s=0; for(const k in S) if(((P.merge||{})[k]||k)===p) s+=S[k]; return s; }
 
 function render(){
-  const P=M.PARLS[st.parl], S=stats(st.parl);
+  const V=view(), P=PARL(V), S=stats(V);
   $('tabs').innerHTML=Object.keys(M.PARLS).map(k=>`<button class="${k===st.parl?'on':''}" data-p="${k}">${esc(k==='KAMER'?'Federaal':M.PARLS[k].short)}</button>`).join('');
-  const fed=st.parl==='KAMER';
-  $('fedSw').hidden=!fed;
-  $('fedSw').innerHTML=[['kamer','Kamer'],['senaat','Senaat']].map(([k,l])=>`<button class="chip ${(st.fed||'kamer')===k?'on':''}" data-fed="${k}">${l}</button>`).join('');
-  $('senSec').hidden=!isSen(); $('distSec').hidden=isSen(); $('histSec').hidden=isSen();
+  const fed=st.parl==='KAMER', eu=st.parl==='EU';
+  $('fedSw').hidden=!fed&&!eu;
+  $('fedSw').innerHTML=fed?[['kamer','Kamer'],['senaat','Senaat']].map(([k,l])=>`<button class="chip ${(st.fed||'kamer')===k?'on':''}" data-fed="${k}">${l}</button>`).join('')
+    :eu?[...M.PARLS.EU.districts.map(d=>[d.id,d.n.replace(' kiescollege','')+' ('+d.seats+')']),['ALL','Samen ('+M.PARLS.EU.seats+')']].map(([k,l])=>`<button class="chip ${(EU_KEYS.includes(euSel())?euSel():'ALL')===k?'on':''}" data-eu="${k}">${esc(l)}</button>`).join(''):'';
+  $('senSec').hidden=!isSen(); $('distSec').hidden=isSen()||!!VP[V]; $('histSec').hidden=isSen();
   if(isSen()){ renderSenate(); renderPolls(); renderSettings(); return; }
   // lead
-  const top=S.slice(0,3).map(s=>`${pnameParl(st.parl,s.p)} ${s.med}`).join(', ');
+  const top=S.slice(0,3).map(s=>`${pnameParl(V,s.p)} ${s.med}`).join(', ');
   $('lead').textContent=`${P.n}: ${top}`;
   const big=S[0];
-  $('bigs').innerHTML=[ [P.seats,'zetels'], P.maj?[P.maj,'nodig voor meerderheid']:null, big?[big.med,'grootste: '+pnameParl(st.parl,big.p)]:null ].filter(Boolean).map(([v,l])=>`<div class="big"><b>${v}</b><span>${esc(l)}</span></div>`).join('');
+  $('bigs').innerHTML=[ [P.seats,'zetels'], P.maj?[P.maj,'nodig voor meerderheid']:null, big?[big.med,'grootste: '+pnameParl(V,big.p)]:null ].filter(Boolean).map(([v,l])=>`<div class="big"><b>${v}</b><span>${esc(l)}</span></div>`).join('');
   const prevL=P.prev?P.prev.label:null;
   $('seatTbl').innerHTML=`<tr><th>Partij</th><th>2024</th>${prevL?`<th>${prevL}</th>`:''}<th>Projectie</th><th>80%</th><th style="width:30%"></th><th>Δ</th></tr>`+
-   S.map(s=>{const d=s.med-s.prev; return `<tr><td><span class="sw" style="background:${PC(s.p)}"></span>${esc(pnameParl(st.parl,s.p))}</td><td>${s.prev}</td>${prevL?`<td>${P.prev.seats[s.p]||0}</td>`:''}<td class="d">${s.med}</td><td class="mut">${s.lo}–${s.hi}</td><td><div class="bar"><i style="left:${s.lo/maxS(S)*100}%;width:${(s.hi-s.lo)/maxS(S)*100}%;background:${PC(s.p)}"></i><u style="left:${s.med/maxS(S)*100}%;background:${PC(s.p)}"></u></div></td><td class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d}</td></tr>`}).join('');
+   S.map(s=>{const d=s.med-s.prev; return `<tr><td><span class="sw" style="background:${PC(s.p)}"></span>${esc(pnameParl(V,s.p))}</td><td>${s.prev}</td>${prevL?`<td>${P.prev.seats[s.p]||0}</td>`:''}<td class="d">${s.med}</td><td class="mut">${s.lo}–${s.hi}</td><td><div class="bar"><i style="left:${s.lo/maxS(S)*100}%;width:${(s.hi-s.lo)/maxS(S)*100}%;background:${PC(s.p)}"></i><u style="left:${s.med/maxS(S)*100}%;background:${PC(s.p)}"></u></div></td><td class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d}</td></tr>`}).join('');
   drawHemi(S,P);
   $('hemiNote').textContent=(P.note?P.note+' ':'')+'Mediaan per partij; het totaal kan door afronding licht afwijken van '+P.seats+'.';
   renderCoal(S,P); renderDist(P); renderHist(S,P); renderPolls(); renderSettings();
@@ -313,11 +326,11 @@ function render(){
 
 // ---------- historiek ----------
 function mergeP(P,p){ return (P.merge||{})[p]||p; }
-function histTot(parl,y){ const P=M.PARLS[parl], v={}, s={}; let tv=0;
+function histTot(parl,y){ const P=PARL(parl), v={}, s={}; let tv=0;
   HIST[parl][y].forEach(d=>{ for(const p in d.v){ const q=mergeP(P,p); v[q]=(v[q]||0)+d.v[p]; tv+=d.v[p]; } for(const p in d.s){ const q=mergeP(P,p); s[q]=(s[q]||0)+d.s[p]; } });
   const pc={}; for(const p in v) pc[p]=v[p]/tv*100; return {pc,s}; }
 function renderHist(S,P){
-  const parl=st.parl, years=Object.keys(HIST[parl]).sort();
+  const parl=view(), years=Object.keys(HIST[parl]).sort();
   if(!st.hy||!HIST[parl][st.hy]) st.hy=years[years.length-1];
   const tots={}; years.forEach(y=>tots[y]=histTot(parl,y));
   $('histLead').textContent=`${P.n}: zetels per verkiezing sinds ${years[0]}, met de huidige projectie bovenaan.`;
@@ -339,14 +352,15 @@ function renderHist(S,P){
   const dps=[...dp].sort((a,b)=>M.ORDER.indexOf(a)-M.ORDER.indexOf(b));
   $('histDist').innerHTML=`<tr><th>${D.length>1?'Kieskring':''}</th><th>Zetels</th>${dps.map(p=>`<th><span class="sw" style="background:${PC(p)}"></span>${esc(HN(M,p,st.hy))}</th>`).join('')}</tr>`+
     D.map(d=>{ const t=Object.values(d.v).reduce((a,b)=>a+b,0); return `<tr><td>${esc(d.n)}</td><td>${d.seats}</td>${dps.map(p=>d.v[p]==null?'<td class="mut">–</td>':`<td><b>${d.s[p]||0}</b> <span class="mut small">${(d.v[p]/t*100).toFixed(1)}%</span></td>`).join('')}</tr>`; }).join('');
-  $('histNote').textContent=parl==='KAMER'
+  $('histNote').textContent=parl.startsWith('EU_')?'Percentages binnen dit kiescollege; ‘andere’ is het verschil tot 100%. Partijnamen zoals ze toen heetten. Het aantal zetels per kiescollege verschilde per verkiezing.'
+    :parl==='KAMER'
     ?'Partijnamen zoals ze toen op de lijst stonden. Vóór 2014 waren Brussel-Halle-Vilvoorde en Leuven aparte kieskringen met lijstverbinding; hier samengenomen. Waals-Brabant 2019: cdH, PTB en DéFI afgeleid uit het nationale totaal. In 2019 haalde Vlaams Belang ook ongeveer 18.000 stemmen in Wallonië; die staan onder ‘andere’. In Brussel stonden Vlaamse partijen in 2019 en 2024 deels op gezamenlijke lijsten.'
     :'Percentages over het hele parlement of kiescollege; ‘andere’ is het verschil tot 100%. Partijnamen zoals ze toen heetten.';
 }
 function maxS(S){ return Math.max(...S.map(s=>s.hi),1); }
 
 function drawHemi(S,P,el='hemi'){
-  const N=P.seats, rows=N<=30?3:N<=80?5:N<=130?7:8, r0=0.42, rad=[...Array(rows)].map((_,i)=>r0+(1-r0)*i/(rows-1));
+  const N=P.seats, rows=N<=10?1:N<=20?2:N<=30?3:N<=80?5:N<=130?7:8, r0=0.42, rad=rows===1?[0.8]:[...Array(rows)].map((_,i)=>r0+(1-r0)*i/(rows-1));
   const tot=rad.reduce((a,b)=>a+b,0); let cnt=rad.map(r=>Math.round(N*r/tot)); let diff=N-cnt.reduce((a,b)=>a+b,0); cnt[rows-1]+=diff;
   const pts=[]; rad.forEach((r,i)=>{ const n=cnt[i]; for(let j=0;j<n;j++){ const a=Math.PI*(1-(n===1?.5:j/(n-1))); pts.push({a,x:200+185*r*Math.cos(a),y:200-185*r*Math.sin(a)}); }});
   pts.sort((p,q)=>q.a-p.a);
@@ -525,12 +539,12 @@ const big2=(v,l)=>`<div class="big"><b>${esc(v)}</b><span>${esc(l)}</span></div>
 const pct=x=>x>=.995?'>99%':x<=.005?'<1%':Math.round(x*100)+'%';
 
 function renderDist(P){
-  const parties=new Set(); res.base[st.parl].districts.forEach(d=>Object.keys(d.shares).forEach(p=>{ if(p!=='OTH') parties.add(p); }));
+  const parties=new Set(); res.base[view()].districts.forEach(d=>Object.keys(d.shares).forEach(p=>{ if(p!=='OTH') parties.add(p); }));
   const ps=[...parties].sort((a,b)=>M.ORDER.indexOf(a)-M.ORDER.indexOf(b));
-  const med=(i,p)=>M.quant(res.sims.map(s=>s[st.parl].districts[i].seats[p]||0),.5);
+  const med=(i,p)=>M.quant(res.sims.map(s=>s[view()].districts[i].seats[p]||0),.5);
   $('distNote').textContent='Per cel: mediaan zetels en verwachte stemmen in %. Grijs: onder de kiesdrempel.';
   $('distTbl').innerHTML=`<tr><th>Kieskring</th><th>Zetels</th>${ps.map(p=>`<th><span class="sw" style="background:${PC(p)}"></span>${esc(PN(p))}</th>`).join('')}</tr>`+
-   P.districts.map((d,i)=>{ const b=res.base[st.parl].districts[i]; return `<tr><td>${esc(d.n)}</td><td>${d.seats}</td>${ps.map(p=>{ const sh=b.shares[p]; if(sh==null) return '<td class="mut">–</td>'; const m=med(i,p); return `<td class="${sh<d.thr?'mut':''}"><b>${m}</b> <span class="mut small">${sh.toFixed(1)}%</span></td>`; }).join('')}</tr>`; }).join('');
+   P.districts.map((d,i)=>{ const b=res.base[view()].districts[i]; return `<tr><td>${esc(d.n)}</td><td>${d.seats}</td>${ps.map(p=>{ const sh=b.shares[p]; if(sh==null) return '<td class="mut">–</td>'; const m=med(i,p); return `<td class="${sh<d.thr?'mut':''}"><b>${m}</b> <span class="mut small">${sh.toFixed(1)}%</span></td>`; }).join('')}</tr>`; }).join('');
 }
 
 // ---------- peilingen ----------
@@ -606,12 +620,13 @@ document.addEventListener('click',e=>{
   if(b.dataset.p){ st.parl=b.dataset.p; save(); render(); }
   else if(b.dataset.r){ st.reg=b.dataset.r; save(); renderPolls(); }
   else if(b.dataset.fed){ st.fed=b.dataset.fed; save(); render(); }
+  else if(b.dataset.eu){ st.eu=b.dataset.eu; save(); render(); }
   else if(b.dataset.c){ const ck=st.parl==='KAMER'?'FED':st.parl, s=st.coal[ck]||[]; st.coal[ck]=s.includes(b.dataset.c)?s.filter(x=>x!==b.dataset.c):[...s,b.dataset.c]; save(); recoal(); }
   else if(b.dataset.cclear){ st.coal[st.parl==='KAMER'?'FED':st.parl]=[]; save(); recoal(); }
   else if(b.dataset.sfz){ st.senFrozen=b.dataset.sfz==='1'; save(); recoal(); }
   else if(b.dataset.ex){ const id=b.dataset.ex; st.excl=st.excl.includes(id)?st.excl.filter(x=>x!==id):[...st.excl,id]; save(); run(); }
   else if(b.dataset.del){ delPoll(b.dataset.del); }
-  else if(b.dataset.hy){ st.hy=b.dataset.hy; save(); renderHist(stats(st.parl),M.PARLS[st.parl]); }
+  else if(b.dataset.hy){ st.hy=b.dataset.hy; save(); renderHist(stats(view()),PARL(view())); }
 });
 const setters={sMode:v=>{st.mode=v; if(v==='man'&&!Object.keys(st.man).length&&res) st.man=JSON.parse(JSON.stringify(res.c.S));},sDate:v=>st.date=v||today,sHalf:v=>st.half=Math.max(7,+v||90),sHouse:v=>st.house=v==='1',sSwing:v=>st.swing=v,sSys:v=>st.sys=+v,sLoc:v=>st.loc=+v,sN:v=>st.n=+v,sAuto:v=>st.autoRate=v==='1'};
 document.addEventListener('change',e=>{
