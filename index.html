@@ -297,7 +297,7 @@ function renderHist(S,P){
   $('histDist').innerHTML=`<tr><th>${D.length>1?'Kieskring':''}</th><th>Zetels</th>${dps.map(p=>`<th><span class="sw" style="background:${PC(p)}"></span>${esc(HN(M,p,st.hy))}</th>`).join('')}</tr>`+
     D.map(d=>{ const t=Object.values(d.v).reduce((a,b)=>a+b,0); return `<tr><td>${esc(d.n)}</td><td>${d.seats}</td>${dps.map(p=>d.v[p]==null?'<td class="mut">–</td>':`<td><b>${d.s[p]||0}</b> <span class="mut small">${(d.v[p]/t*100).toFixed(1)}%</span></td>`).join('')}</tr>`; }).join('');
   $('histNote').textContent=parl==='KAMER'
-    ?'Partijnamen zoals ze toen op de lijst stonden. Vóór 2014 waren Brussel-Halle-Vilvoorde en Leuven aparte kieskringen met lijstverbinding; hier samengenomen. Waals-Brabant 2019: alleen de partijen met zetels zijn uitgesplitst. In Brussel stonden Vlaamse partijen in 2019 en 2024 deels op gezamenlijke lijsten.'
+    ?'Partijnamen zoals ze toen op de lijst stonden. Vóór 2014 waren Brussel-Halle-Vilvoorde en Leuven aparte kieskringen met lijstverbinding; hier samengenomen. Waals-Brabant 2019: cdH, PTB en DéFI afgeleid uit het nationale totaal. In 2019 haalde Vlaams Belang ook zo'n 18.000 stemmen in Wallonië; die staan onder ‘andere’. In Brussel stonden Vlaamse partijen in 2019 en 2024 deels op gezamenlijke lijsten.'
     :'Percentages over het hele parlement of kiescollege; ‘andere’ is het verschil tot 100%. Partijnamen zoals ze toen heetten.';
 }
 function maxS(S){ return Math.max(...S.map(s=>s.hi),1); }
