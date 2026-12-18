@@ -88,11 +88,12 @@ td.d{font-weight:700}.up{color:#0a8a3a}.dn{color:var(--red)}
 <section id="coalSec">
  <h2>Coalitie bouwen</h2>
  <p class="mut" id="coalLead"></p>
- <div class="chips" id="chips"></div>
- <div class="chips" id="fcOpt" style="margin-top:12px"></div>
  <div class="coal" id="coal"></div>
  <div class="fc" id="fedCoal"></div>
  <div id="fcVerdict"></div>
+ <h3 id="chipsH">Partijen aanduiden</h3>
+ <div class="chips" id="chips"></div>
+ <div class="chips" id="fcOpt" style="margin-top:12px"></div>
  <p class="mut small" id="fcNote"></p>
 </section>
 
@@ -335,7 +336,7 @@ function renderCoal(S,P){
   ['fedCoal','fcOpt','fcVerdict','fcNote'].forEach(id=>$(id).hidden=!fed); $('coal').hidden=fed;
   if(fed){ renderFedCoal(); return; }
   const ck=st.parl, sel=st.coal[ck]||[];
-  $('coalLead').textContent='Tik partijen aan. De kans op een meerderheid komt uit alle simulaties samen.';
+  $('coalLead').textContent='Duid onderaan partijen aan. De kans op een meerderheid komt uit alle simulaties samen.';
   $('chips').innerHTML=S.map(s=>`<button class="chip ${sel.includes(s.p)?'on':''}" data-c="${s.p}"><span class="sw" style="background:${PC(s.p)}"></span>${esc(pnameParl(st.parl,s.p))} <span class="mut">${s.med}</span></button>`).join('');
   if(!sel.length){ $('coal').innerHTML='<p class="mut">Nog geen partijen gekozen.</p>'; return; }
   const sums=res.sims.map(s=>sel.reduce((a,p)=>a+(s[st.parl].totals[p]||0),0));
@@ -367,18 +368,11 @@ function drawFedHemi(el,G,order,ps){
   const tot=rad.reduce((a,b)=>a+b,0), cnt=rad.map(r=>Math.round(N*r/tot)); cnt[rows-1]+=N-cnt.reduce((a,b)=>a+b,0);
   const pts=[]; rad.forEach((r,i)=>{ const n=cnt[i]; for(let j=0;j<n;j++){ const a=Math.PI*(1-(n===1?.5:j/(n-1))); pts.push({a,x:200+185*r*Math.cos(a),y:200-185*r*Math.sin(a)}); }});
   pts.sort((p,q)=>q.a-p.a||p.y-q.y);
-  // per taalgroep: coalitie aan de kant van het midden, zodat ze over de grens heen één blok vormt
-  const col=[], bounds=[];
-  order.forEach((g,gi)=>{ const ps2=Object.keys(G[g]).sort((a,b)=>M.ORDER.indexOf(a)-M.ORDER.indexOf(b)), on=[], grey=[];
-    ps2.forEach(p=>{ for(let i=0;i<G[g][p];i++) (ps.has(p)?on:grey).push({c:PC(p),on:1,p}); });
-    grey.forEach((x,i)=>grey[i]={c:'var(--line)',on:0});
-    const seq=gi===0?[...grey,...on]:gi===order.length-1?[...on,...grey]:[...on,...grey];
-    if(gi>0) bounds.push(col.length); col.push(...seq); });
+  // alle zetels van links naar rechts per partij; gekozen partijen in kleur, de rest grijs
+  const seats={}; order.forEach(g=>{ for(const p in G[g]) seats[p]=(seats[p]||0)+G[g][p]; });
+  const col=[]; Object.keys(seats).sort((a,b)=>M.ORDER.indexOf(a)-M.ORDER.indexOf(b)).forEach(p=>{ for(let i=0;i<seats[p];i++) col.push(ps.has(p)?PC(p):'var(--line)'); });
   const sz=N>100?4.6:6.2;
-  let svg=pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${sz}" fill="${col[i]?.c||'var(--line)'}"/>`).join('');
-  bounds.forEach(k=>{ const a=(pts[k-1].a+pts[k].a)/2, c=Math.cos(a), s2=Math.sin(a);
-    svg+=`<line x1="${(200+185*(r0-.08)*c).toFixed(1)}" y1="${(200-185*(r0-.08)*s2).toFixed(1)}" x2="${(200+192*c).toFixed(1)}" y2="${(200-192*s2).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/>`; });
-  svg+=[['NL',60],['FR',340]].map(([t,x])=>`<text x="${x}" y="212" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">${t}</text>`).join('');
+  const svg=pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${sz}" fill="${col[i]||'var(--line)'}"/>`).join('');
   $(el).innerHTML=svg;
 }
 function fcTable(r,probs){
@@ -400,7 +394,7 @@ function probsOf(list){ const n=list.length||1, k=['maj','nlM','frM','two','nl2'
 function renderFedCoal(){
   if(!st.coal.FED) st.coal.FED=[...(st.coal.KAMER||[])];
   const sel=st.coal.FED, ps=selSet(sel), frozen=!!st.senFrozen;
-  $('coalLead').textContent='Tik partijen aan. Hun zetels kleuren in beide halfronden; grijs is de rest. De streep scheidt de Nederlandse en de Franse taalgroep.';
+  $('coalLead').textContent='Duid onderaan partijen aan. Hun zetels kleuren in beide halfronden; grijs is de rest.';
   const KS=stats('KAMER'), SS=senStats(), sm={}; SS.forEach(s=>sm[s.p]=s.med); if(sm.PVDA) sm.PTB=(sm.PTB||0)+sm.PVDA;
   const list=[...KS.map(s=>s.p), ...SS.map(s=>s.p).filter(p=>p!=='PVDA'&&!KS.some(k=>k.p===p))];
   $('chips').innerHTML=list.map(p=>{ const k=KS.find(s=>s.p===p); return `<button class="chip ${sel.includes(p)?'on':''}" data-c="${p}"><span class="sw" style="background:${PC(p)}"></span>${esc(pnameParl('KAMER',p))} <span class="mut">${k?k.med:0} · ${sm[p]||0}</span></button>`; }).join('')+(sel.length?'<button class="chip" data-cclear="1">Wissen</button>':'');
@@ -409,8 +403,8 @@ function renderFedCoal(){
   const KG=kamerByGroup(res.base.KAMER), SG=frozen?SEN24_G:senByGroup(res.base.SENAAT.parts);
   const rk=evalG(KG,ps), rs=evalG(SG,ps);
   const simK=res.sims.map(s=>evalG(kamerByGroup(s.KAMER),ps)), simS=frozen?null:res.sims.map(s=>evalG(senByGroup(s.SENAAT.parts),ps));
-  $('fedCoal').innerHTML=`<div><h3>Kamer <span class="mut small">${rk.tot} zetels · ${rk.nl.n} NL, ${rk.fr.n} FR</span></h3><svg id="fcK" viewBox="0 0 400 216" role="img" aria-label="Halfrond Kamer met coalitie"></svg>${fcTable(rk,probsOf(simK))}</div>`+
-    `<div><h3>Senaat <span class="mut small">${rs.tot} zetels · ${rs.nl.n} NL, ${rs.fr.n} FR, 1 DG${frozen?' · samenstelling 2024':''}</span></h3><svg id="fcS" viewBox="0 0 400 216" role="img" aria-label="Halfrond Senaat met coalitie"></svg>${fcTable(rs,simS&&probsOf(simS))}</div>`;
+  $('fedCoal').innerHTML=`<div><h3>Kamer <span class="mut small">${rk.tot} zetels · ${rk.nl.n} NL, ${rk.fr.n} FR</span></h3><svg id="fcK" viewBox="0 0 400 206" role="img" aria-label="Halfrond Kamer met coalitie"></svg>${fcTable(rk,probsOf(simK))}</div>`+
+    `<div><h3>Senaat <span class="mut small">${rs.tot} zetels · ${rs.nl.n} NL, ${rs.fr.n} FR, 1 DG${frozen?' · samenstelling 2024':''}</span></h3><svg id="fcS" viewBox="0 0 400 206" role="img" aria-label="Halfrond Senaat met coalitie"></svg>${fcTable(rs,simS&&probsOf(simS))}</div>`;
   drawFedHemi('fcK',KG,['nl','fr'],ps); drawFedHemi('fcS',SG,['nl','dg','fr'],ps);
   // samen: grondwet en bijzondere wet
   const both=(f)=>{ if(frozen){ const ok=f(rs); return simK.filter(r=>ok&&f(r)).length/simK.length; } return simK.filter((r,i)=>f(r)&&f(simS[i])).length/simK.length; };
