@@ -15,11 +15,16 @@ De interface is beschikbaar in het Nederlands, Frans en Duits (keuze rechtsboven
 - Uitslagen 2003–2024: Kamer per kieskring, de andere parlementen als totalen
 - Elk tabblad heeft een eigen adres (#vlaams, #federaal-senaat, #europees-fr …), dus een link opent meteen het juiste parlement
 
+## Installeren als app (PWA)
+Open de GitHub Pages-pagina op je gsm en kies ‘Toevoegen aan beginscherm’ (iPhone: deelknop in Safari; Android: menu in Chrome). De app werkt daarna ook offline.
+Updates gaan vanzelf: als er verbinding is, haalt de app altijd eerst de nieuwste bestanden op; de offline kopie wordt alleen gebruikt zonder netwerk.
+
 ## Bestanden
 - `index.html` – interface
 - `model.js` – basisdata 2024, ingebouwde peilingen en rekenmodel (geen DOM, ook bruikbaar in Node)
 - `hist.js` – historische uitslagen 2003–2024
 - `ratings.js` – peilingen vlak voor 2019 en 2024 en de nauwkeurigheidsscore per peiler
+- `manifest.webmanifest`, `sw.js`, `icons/` – installatie als app en offline gebruik
 - `i18n.js` – teksten in het Nederlands, Frans en Duits, en de volgorde van de tabbladen per taal
 
 ## Lokaal draaien
