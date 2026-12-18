@@ -145,6 +145,18 @@ form.add label{display:flex;flex-direction:column;font-size:13px;color:var(--mut
 </section>
 
 <style>
+.grade{display:inline-block;min-width:34px;padding:2px 6px;font-weight:700;text-align:center;border:2px solid var(--ink)}
+.grade.A{background:#dff3e4}.grade.B{background:#eef2f7}.grade.C,.grade.D{background:#fbe3e0}.grade.U{border-color:var(--line);color:var(--mut)}
+details summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+</style>
+<section>
+ <h2>Nauwkeurigheid per peiler</h2>
+ <p class="mut small" id="rateNote"></p>
+ <div class="scroll"><table id="rateTbl"></table></div>
+ <details><summary>Score van elke peiling voor 2019 en 2024</summary><div class="scroll"><table id="rateHist"></table></div></details>
+</section>
+
+<style>
 .set{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .set label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
 .set small{font-weight:400;color:var(--mut)}
@@ -165,7 +177,8 @@ input[type=range]{min-height:32px;border:0;padding:0;accent-color:var(--red)}
   <label>Simulaties<select id="sN"><option>500</option><option selected>2000</option><option>5000</option></select></label>
  </div>
  <h3>Gewicht per peiler</h3>
- <div class="set" id="raters"></div>
+ <div class="set"><label>Gewicht uit nauwkeurigheid<select id="sAuto"><option value="1">Ja</option><option value="0">Nee</option></select><small>Peilers die vroeger beter scoorden wegen zwaarder</small></label></div>
+ <div class="set" id="raters" style="margin-top:14px"></div>
  <div id="manBox" hidden><h3>Eigen scenario <span class="mut small">(% per regio, wordt herschaald naar 100)</span></h3><div id="man"></div></div>
 </section>
 
@@ -177,7 +190,7 @@ footer a{color:inherit}
 <section>
  <h2>Zo rekent het model</h2>
  <div class="meth">
-  <p><b>Gemiddelde.</b> Per regio (Vlaanderen, Wallonië, Brussel, Duitstalige Gemeenschap) krijgt elke peiling een gewicht: halveren per halfwaardetijd, √(steekproef/1000) met een maximum van 2, en het gewicht van de peiler. Optioneel wordt per peiler het gemiddelde verschil met de andere peilingen in dezelfde periode afgetrokken (huiseffect, gekrompen naar nul bij weinig peilingen).</p>
+  <p><b>Gemiddelde.</b> Per regio (Vlaanderen, Wallonië, Brussel, Duitstalige Gemeenschap) krijgt elke peiling een gewicht: halveren per halfwaardetijd, √(steekproef/1000) met een maximum van 2, en het gewicht van de peiler. Dat gewicht volgt standaard uit de nauwkeurigheidsscore (0,5 tot 1,5; peilers zonder historiek 0,9) en kan per peiler nog met de hand bijgesteld worden. Optioneel wordt per peiler het gemiddelde verschil met de andere peilingen in dezelfde periode afgetrokken (huiseffect, gekrompen naar nul bij weinig peilingen).</p>
   <p><b>Van regio naar kieskring.</b> De verhouding tussen peiling en uitslag 2024 in de regio wordt toegepast op de uitslag 2024 van elke kieskring (proportionele swing), of als vast aantal procentpunten (uniform). Partijen die de peiling niet apart meet, volgen ‘andere’.</p>
   <p><b>Zetels.</b> D'Hondt per kieskring met 5% kiesdrempel (Kamer, Vlaams, Waals, Brussels per taalgroep). Europees en Duitstalig: D'Hondt zonder drempel. Waals Parlement per provincie, wat de apparentering benadert.</p>
   <p><b>Onzekerheid.</b> Een Monte-Carlosimulatie trekt per regio en partij een afwijking (steekproeffout op basis van de effectieve steekproef plus een vaste peilingfout) en per kieskring lokale ruis. De balken tonen het 80%-interval; het streepje is de mediaan.</p>
@@ -190,6 +203,7 @@ footer a{color:inherit}
 
 <script src="model.js"></script>
 <script src="hist.js"></script>
+<script src="ratings.js"></script>
 <script>
 {
 const M=window.ElecModel, $=id=>document.getElementById(id), HIST=window.ElecHist.build(M), HN=window.ElecHist.histName;
@@ -197,8 +211,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const PN=p=>M.PARTIES[p]?.n||p, PC=p=>M.PARTIES[p]?.c||'#999';
 const LS='bevsim-v1';
-let st={parl:'KAMER',fed:'kamer',reg:'VL',mode:'avg',date:today,half:90,house:true,swing:'ratio',sys:1.5,loc:0.06,n:2000,rating:{},excl:[],coal:{},man:{}};
+let st={parl:'KAMER',fed:'kamer',reg:'VL',mode:'avg',date:today,half:90,house:true,swing:'ratio',sys:1.5,loc:0.06,n:2000,rating:{},manRate:null,autoRate:true,excl:[],coal:{},man:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
+if(!st.manRate) st.manRate={...st.rating}; // oudere versies bewaarden het handmatige gewicht in st.rating
+const RT=window.ElecRatings;
 const hot=window.claude?.hot;
 let own=[], db=null, dbState='laden', res=null, busy=0;
 
@@ -227,6 +243,7 @@ function zero(o){ const r={}; for(const k in o) r[k]=0; return r; }
 // ---------- simulatie ----------
 function run(){
   const my=++busy; $('status').textContent='Berekenen…';
+  applyRatings();
   setTimeout(()=>{
     if(my!==busy) return;
     const c=central(), base=M.project(c.S,{mode:st.swing});
@@ -383,6 +400,24 @@ function renderDist(P){
 }
 
 // ---------- peilingen ----------
+// ---------- nauwkeurigheid ----------
+function pollsterNames(){ return [...new Set([...M.BUILTIN_POLLS,...own].map(p=>p.pollster))]; }
+function autoWeight(n){ return st.autoRate? RT.weightFor(n) : 1; }
+function applyRatings(){ const r={}; pollsterNames().forEach(n=>r[n]=autoWeight(n)*(st.manRate[n]??1)); st.rating=r; }
+const gradeCls=g=>g?g[0]:'U';
+function renderRatings(){
+  const R=RT.ratings, cur=new Set(pollsterNames().map(RT.key)), rows=Object.entries(R.pollsters).map(([k,r])=>({k,...r}));
+  pollsterNames().forEach(n=>{ if(!R.pollsters[RT.key(n)] && !rows.some(o=>o.k===RT.key(n))) rows.push({k:RT.key(n),name:n,n:0}); });
+  rows.sort((a,b)=>(a.n?a.pmAdj:9)-(b.n?b.pmAdj:9));
+  const pb=b=>{ const top=Object.entries(b||{}).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,2); return top.map(([p,v])=>`${esc(PN(p))} ${v>0?'+':''}${v.toFixed(1)}`).join(', '); };
+  $('rateTbl').innerHTML=`<tr><th>Peiler</th><th>Score</th><th>Peilingen</th><th>Gem. fout (pp)</th><th>Plus-minus</th><th>Gewicht</th><th style="text-align:left">Grootste afwijking</th><th>Peilt nu</th></tr>`+rows.map(r=>r.n?
+    `<tr><td>${esc(r.name)}</td><td><span class="grade ${gradeCls(r.grade)}">${esc(r.grade)}</span></td><td>${r.n} <span class="mut small">over ${r.races} uitslag${r.races>1?'en':''}</span></td><td>${r.err.toFixed(2)}</td><td>${r.pmAdj>0?'+':''}${r.pmAdj.toFixed(2)}</td><td>${r.weight.toFixed(2)}</td><td style="text-align:left">${pb(r.bias)}</td><td>${cur.has(r.k)?'ja':''}</td></tr>`:
+    `<tr><td>${esc(r.name)}</td><td><span class="grade U">–</span></td><td>0</td><td class="mut">–</td><td class="mut">–</td><td>${R.unknownWeight.toFixed(2)}</td><td class="mut" style="text-align:left">geen peilingen vlak voor 2019 of 2024</td><td>${cur.has(r.k)?'ja':''}</td></tr>`).join('');
+  $('rateNote').textContent=`Elke peiling uit de laatste ${R.window} dagen voor de Kamerverkiezingen van 2019 en 2024 is vergeleken met de uitslag in haar regio. Plus-minus: fout van de peiling min de fout van de andere peilingen voor dezelfde verkiezing en regio, gecorrigeerd voor steekproef en afstand tot de verkiezing (+${R.slope.toFixed(3)} pp per dag), en gekrompen naar 0 bij weinig peilingen. Negatief is beter. ${st.autoRate?'Het gewicht telt mee in het gemiddelde.':'Het gewicht staat uit (zie instellingen).'}`;
+  $('rateHist').innerHTML=`<tr><th>Uitslag</th><th>Datum</th><th>Peiler</th><th>n</th><th>Dagen voor</th><th>Fout (pp)</th><th>Plus-minus</th><th style="text-align:left">Grootste mis</th></tr>`+R.polls.map(p=>{ const w=Object.entries(p.err).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];
+    return `<tr><td>${esc(p.label)}</td><td>${esc(p.date)}</td><td>${esc(p.pollster)}</td><td>${p.n}</td><td>${p.days}</td><td>${p.E.toFixed(2)}</td><td>${p.pm>0?'+':''}${p.pm.toFixed(2)}</td><td style="text-align:left">${w?`${esc(PN(w[0]))} ${w[1]>0?'+':''}${w[1].toFixed(1)}`:''}</td></tr>`; }).join('');
+}
+
 function renderPolls(){
   $('regTabs').innerHTML=Object.keys(M.REGIONS).map(r=>`<button class="chip ${r===st.reg?'on':''}" data-r="${r}">${esc(M.REGIONS[r].n)}</button>`).join('');
   const R=M.REGIONS[st.reg], c=res.c;
@@ -414,10 +449,12 @@ function drawTrend(){
 
 // ---------- instellingen ----------
 function renderSettings(){
+  renderRatings();
   $('sMode').value=st.mode; $('sDate').value=st.date; $('sHalf').value=st.half; $('sHouse').value=st.house?'1':'0'; $('sSwing').value=st.swing; $('sSys').value=st.sys; $('sLoc').value=st.loc; $('sN').value=String(st.n);
-  const names=[...new Set([...M.BUILTIN_POLLS,...own].map(p=>p.pollster))];
-  if($('raters').dataset.k!==names.join('|')){ $('raters').dataset.k=names.join('|');
-    $('raters').innerHTML=names.map(n=>`<label>${esc(n)}<input type="number" min="0" max="3" step="0.1" data-rate="${esc(n)}" value="${st.rating[n]??1}"></label>`).join(''); }
+  $('sAuto').value=st.autoRate?'1':'0';
+  const names=pollsterNames(), rk=names.join('|')+'#'+st.autoRate;
+  if($('raters').dataset.k!==rk){ $('raters').dataset.k=rk;
+    $('raters').innerHTML=names.map(n=>{ const a=autoWeight(n); return `<label>${esc(n)}<input type="number" min="0" max="3" step="0.1" data-rate="${esc(n)}" value="${st.manRate[n]??1}"><small>${st.autoRate?`× ${a.toFixed(2)} uit score ${esc(RT.ratingFor(n)?.grade||'(geen historiek)')}`:'Handmatig gewicht'}</small></label>`; }).join(''); }
   if($('man').dataset.mode!==st.mode || !$('man').innerHTML){ $('man').dataset.mode=st.mode;
     if(st.mode==='man'){ $('man').innerHTML=Object.keys(M.REGIONS).map(r=>{ const cur=st.man[r]||res.c.S[r]; return `<h3>${esc(M.REGIONS[r].n)}</h3><div class="man">${M.REGIONS[r].parties.map(p=>`<label><span><span class="sw" style="background:${PC(p)}"></span>${esc(PN(p))}</span><input type="range" min="0" max="45" step="0.1" data-man="${r}|${p}" value="${(cur[p]||0).toFixed(1)}"><output>${(cur[p]||0).toFixed(1)}</output></label>`).join('')}</div>`; }).join(''); }
     else $('man').innerHTML='';
@@ -439,11 +476,11 @@ document.addEventListener('click',e=>{
   else if(b.dataset.del){ delPoll(b.dataset.del); }
   else if(b.dataset.hy){ st.hy=b.dataset.hy; save(); renderHist(stats(st.parl),M.PARLS[st.parl]); }
 });
-const setters={sMode:v=>{st.mode=v; if(v==='man'&&!Object.keys(st.man).length&&res) st.man=JSON.parse(JSON.stringify(res.c.S));},sDate:v=>st.date=v||today,sHalf:v=>st.half=Math.max(7,+v||90),sHouse:v=>st.house=v==='1',sSwing:v=>st.swing=v,sSys:v=>st.sys=+v,sLoc:v=>st.loc=+v,sN:v=>st.n=+v};
+const setters={sMode:v=>{st.mode=v; if(v==='man'&&!Object.keys(st.man).length&&res) st.man=JSON.parse(JSON.stringify(res.c.S));},sDate:v=>st.date=v||today,sHalf:v=>st.half=Math.max(7,+v||90),sHouse:v=>st.house=v==='1',sSwing:v=>st.swing=v,sSys:v=>st.sys=+v,sLoc:v=>st.loc=+v,sN:v=>st.n=+v,sAuto:v=>st.autoRate=v==='1'};
 document.addEventListener('change',e=>{
   const t=e.target;
   if(setters[t.id]){ setters[t.id](t.value); save(); run(); }
-  else if(t.dataset.rate){ st.rating[t.dataset.rate]=+t.value; save(); run(); }
+  else if(t.dataset.rate){ st.manRate[t.dataset.rate]=+t.value; save(); run(); }
   else if(t.id==='fReg') formParties();
   else if(t.dataset.man){ save(); run(); }
 });

@@ -7,6 +7,7 @@ Kamer en Senaat (tabblad Federaal), Vlaams, Waals, Brussels (per taalgroep), Dui
 - Peilingen invoeren per regio (Vlaanderen, Wallonië, Brussel, Duitstalige Gemeenschap)
 - Gewogen gemiddelde in 538-stijl: halfwaardetijd, steekproefgewicht, gewicht per peiler, correctie voor huiseffecten
 - Swing van regio naar kieskring (proportioneel of uniform), D'Hondt met 5%-kiesdrempel
+- Nauwkeurigheidsscore per peiler in 538-stijl: elke peiling uit de laatste 100 dagen voor 2019 en 2024 vergeleken met de uitslag, plus-minus t.o.v. de andere peilers, cijfer A+ tot D en een gewicht (0,5–1,5) dat automatisch in het gemiddelde meetelt
 - Monte-Carlosimulatie met 80%-intervallen en coalitiekansen
 - Senaat: 50 deelstaatsenatoren (D'Hondt op Vlaams Parlement, resp. Waals + Brussels FR) en 10 gecoöpteerden (grootste overschotten op de Kamerstemmen); de Duitstalige senator gaat naar de grootste partij in het DG-parlement. Geeft met de uitslag van 2024 exact de echte verdeling.
 - Uitslagen 2003–2024: Kamer per kieskring, de andere parlementen als totalen
@@ -15,6 +16,7 @@ Kamer en Senaat (tabblad Federaal), Vlaams, Waals, Brussels (per taalgroep), Dui
 - `index.html` – interface
 - `model.js` – basisdata 2024, ingebouwde peilingen en rekenmodel (geen DOM, ook bruikbaar in Node)
 - `hist.js` – historische uitslagen 2003–2024
+- `ratings.js` – peilingen vlak voor 2019 en 2024 en de nauwkeurigheidsscore per peiler
 
 ## Lokaal draaien
 Open `index.html` via een lokale webserver, bijvoorbeeld `python3 -m http.server`.
@@ -24,6 +26,7 @@ Buiten claude.ai worden eigen peilingen bewaard in `localStorage`.
 FOD Binnenlandse Zaken (officiële uitslagen 2024), De Kamer (officiële uitslagen 2003–2019), Wikipedia (kieskringpagina's, regionale en Europese verkiezingen, peilingen sinds 2024).
 
 ## Bekende beperkingen
+- Nauwkeurigheidsscore: Wikipedia heeft geen peilingen per peiler voor 2014, dus de score rust op 21 peilingen (2019 en 2024). Peilers met één peiling worden sterk naar het gemiddelde gekrompen; ULB/UAntwerpen peilde niet vlak voor een verkiezing en krijgt gewicht 0,9.
 - Brussels Parlement, Franse taalgroep: het model geeft met de cijfers van 2024 MR 19 / PTB 16 in plaats van 20 / 15.
 - Vóór 2014 zijn Brussel-Halle-Vilvoorde en Leuven samengenomen.
 - Waals Parlement wordt per provincie berekend (benadering van de apparentering).
