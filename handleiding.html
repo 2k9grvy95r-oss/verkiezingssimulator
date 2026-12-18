@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handleiding · Verkiezingssimulator België</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#a3a3a3);--line:light-dark(#d9d9d9,#2c2c2c);--soft:light-dark(#f3f3f3,#191919);--red:light-dark(#e4002b,#ff3355);--green:light-dark(#0a8a3a,#3fbf6a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,6vw,46px)}
+h2{font-size:clamp(22px,4vw,30px);border-top:6px solid var(--ink);padding-top:12px;margin:44px 0 12px;scroll-margin-top:72px}
+h3{font-size:19px;margin:24px 0 6px}
+p,li{max-width:70ch}
+ul,ol{padding-left:1.3em}
+li{margin:4px 0}
+a{color:inherit}
+b,strong{font-weight:700}
+.ui{font-weight:700;background:var(--soft);padding:0 5px;white-space:nowrap}
+.mut{color:var(--mut)}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;padding:22px 0 14px}
+.top p{margin:4px 0 0;color:var(--mut)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;padding-bottom:8px}
+.back{font-weight:700;text-decoration:none;min-height:40px;display:inline-flex;align-items:center;padding:0 12px;border:2px solid var(--ink)}
+.back:hover{background:var(--soft)}
+.seg{display:inline-flex;border:2px solid var(--ink)}
+.seg button{font:inherit;font-size:14px;font-weight:600;letter-spacing:.04em;min-height:36px;padding:0 10px;border:0;background:var(--bg);color:inherit;cursor:pointer}
+.seg button+button{box-shadow:inset 2px 0 0 var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:700;box-shadow:none}
+.seg button:hover:not(.on){background:var(--soft)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+nav.toc{border:2px solid var(--line);padding:10px 16px;margin:18px 0}
+nav.toc ol{margin:6px 0;columns:2 240px;column-gap:28px}
+.tip{border-left:4px solid var(--red);padding:2px 0 2px 14px;margin:14px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+code{font-size:15px;background:var(--soft);padding:0 4px}
+footer{border-top:2px solid var(--ink);margin-top:48px;padding:18px 0 40px;font-size:15px;color:var(--mut)}
+article[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+ <a class="back" id="back" href="index.html">← Verkiezingssimulator</a>
+ <div class="seg" id="langSw" role="group" aria-label="Taal / Langue / Sprache / Language">
+  <button type="button" data-lang="nl" lang="nl" title="Nederlands">NL</button><button type="button" data-lang="fr" lang="fr" title="Français">FR</button><button type="button" data-lang="de" lang="de" title="Deutsch">DE</button><button type="button" data-lang="en" lang="en" title="English">EN</button>
+ </div>
+</div></div>
+<main class="wrap">
+
+<!-- ===================================================== NEDERLANDS -->
+<article lang="nl" data-lang="nl">
+<div class="top"><div><h1>Handleiding</h1><p>Verkiezingssimulator België · <span class="credit"></span></p></div></div>
+
+<p>De Verkiezingssimulator zet peilingen om in zetels voor alle Belgische parlementen. Je kunt zelf peilingen invoeren; de app maakt er een gewogen gemiddelde van, in de stijl van FiveThirtyEight (Nate Silver), rekent dat door naar elke kieskring en verdeelt de zetels met D'Hondt en de kiesdrempel. Duizenden simulaties tonen hoe zeker de uitkomst is.</p>
+
+<nav class="toc" aria-label="Inhoud"><b>Inhoud</b><ol>
+ <li><a href="#nl-scherm">Het scherm</a></li>
+ <li><a href="#nl-taal">Taal kiezen</a></li>
+ <li><a href="#nl-parlementen">De parlementen</a></li>
+ <li><a href="#nl-zetels">Zetels en halfrond</a></li>
+ <li><a href="#nl-coalitie">Coalitie bouwen</a></li>
+ <li><a href="#nl-kieskring">Zetels per kieskring</a></li>
+ <li><a href="#nl-uitslagen">Uitslagen 2003–2024</a></li>
+ <li><a href="#nl-peilingen">Peilingen invoeren</a></li>
+ <li><a href="#nl-gemiddelde">Het gemiddelde</a></li>
+ <li><a href="#nl-peilers">Nauwkeurigheid per peiler</a></li>
+ <li><a href="#nl-instellingen">Instellingen</a></li>
+ <li><a href="#nl-app">Installeren als app</a></li>
+ <li><a href="#nl-tips">Tips en vragen</a></li>
+</ol></nav>
+
+<h2 id="nl-scherm">1. Het scherm</h2>
+<ul>
+ <li><b>Bovenaan</b> staan de titel, de taalkeuze (<span class="ui">NL FR DE EN</span>) en een statusregel met het aantal simulaties en waar je peilingen bewaard worden.</li>
+ <li><b>De tabbladen</b> eronder kiezen het parlement. Het gekozen tabblad krijgt een rode streep en een vlag of embleem.</li>
+ <li><b>Onder de tabbladen</b> staat soms een tweede keuze (Kamer of Senaat bij Federaal, het kiescollege bij Europees) en rechts de balk <span class="ui">Spring naar</span>: Zetels, Coalitie, Kieskringen, Uitslagen, Peilingen, Peilers, Instellingen en Methode. Die balk blijft bovenaan staan als je scrolt.</li>
+ <li>Met de <b>pijltjestoetsen</b> wissel je tussen tabbladen en knoppen in een groep.</li>
+</ul>
+
+<h2 id="nl-taal">2. Taal kiezen</h2>
+<p>Kies rechtsboven <span class="ui">NL</span>, <span class="ui">FR</span>, <span class="ui">DE</span> of <span class="ui">EN</span>. De app onthoudt je keuze. Bij het eerste bezoek volgt ze de taal van je toestel.</p>
+<p>De volgorde van de tabbladen hangt af van de taal: je eigen deelstaten staan eerst. In het Nederlands en Engels: Federaal, Vlaams, Brussel, Waals, Wallonië-Brussel, Duitstalig, Europees. In het Frans komen Wallonië en Wallonië-Brussel eerst, in het Duits de Duitstalige Gemeenschap. Bij Europees opent standaard het kiescollege van je taal.</p>
+<p>Deze handleiding staat in dezelfde vier talen; kies bovenaan de taal.</p>
+
+<h2 id="nl-parlementen">3. De parlementen</h2>
+<div class="scroll"><table>
+ <tr><th>Tabblad</th><th>Wat je ziet</th></tr>
+ <tr><td><b>Federaal</b></td><td>Schakel tussen <span class="ui">Kamer</span> (150 zetels, 11 kieskringen) en <span class="ui">Senaat</span> (60 zetels). De Senaat wordt niet rechtstreeks verkozen; de app leidt hem af uit de deelstaatverkiezingen en de Kamerstemmen (zie hieronder).</td></tr>
+ <tr><td><b>Vlaams</b></td><td>Vlaams Parlement, 124 zetels: 118 in de vijf provincies en 6 voor de Brusselse Nederlandstaligen.</td></tr>
+ <tr><td><b>Brussel</b></td><td>Brussels Hoofdstedelijk Parlement, 89 zetels: 72 in de Franse en 17 in de Nederlandse taalgroep, elk apart verdeeld.</td></tr>
+ <tr><td><b>Waals</b></td><td>Waals Parlement, 75 zetels, berekend per provincie (een benadering van de apparentering).</td></tr>
+ <tr><td><b>Wallonië-Brussel</b></td><td>Parlement van de Federatie Wallonië-Brussel: de 75 Waalse parlementsleden plus 19 Brusselse Franstaligen, verdeeld met D'Hondt op de zetels van elke fractie in de Franse taalgroep van Brussel.</td></tr>
+ <tr><td><b>Duitstalig</b></td><td>Parlement van de Duitstalige Gemeenschap, 25 zetels, D'Hondt zonder kiesdrempel.</td></tr>
+ <tr><td><b>Europees</b></td><td>De 22 Belgische zetels, per kiescollege: <span class="ui">Nederlandstalig</span> (13), <span class="ui">Franstalig</span> (8), <span class="ui">Duitstalig</span> (1) of <span class="ui">Samen</span> (22).</td></tr>
+</table></div>
+<h3>Hoe de Senaat wordt samengesteld</h3>
+<p>29 Nederlandstalige deelstaatsenatoren worden met D'Hondt verdeeld op de stemmen voor het Vlaams Parlement, 20 Franstalige op de stemmen voor het Waals Parlement plus de Franse taalgroep in Brussel. De 10 gecoöpteerden (6 NL, 4 FR) gaan naar de grootste overschotten op de Kamerstemmen. De Duitstalige senator gaat naar de grootste partij in het DG-parlement. Met de uitslag van 2024 geeft dit exact de echte Senaat. Het onderdeel <span class="ui">Samenstelling</span> toont de verdeling per groep.</p>
+<h3>Een link naar één parlement</h3>
+<p>Elk tabblad heeft een eigen adres, bijvoorbeeld <code>#vlaams</code>, <code>#federaal-senaat</code> of <code>#europees-fr</code>. Kopieer de adresbalk om iemand meteen naar dat parlement te sturen.</p>
+
+<h2 id="nl-zetels">4. Zetels en halfrond</h2>
+<p>Bovenaan elk tabblad staat het <b>halfrond</b> met de geprojecteerde zetels per partij, het totaal, het aantal nodig voor een meerderheid en de grootste partij. In de tabel ernaast:</p>
+<ul>
+ <li><b>2024</b> en <b>2019</b>: zetels bij de vorige verkiezingen;</li>
+ <li><b>Projectie</b>: de mediaan van alle simulaties;</li>
+ <li><b>80%</b>: het interval waarin de partij in 8 op de 10 simulaties uitkomt, met de balk en het streepje (mediaan) ernaast;</li>
+ <li><b>Δ</b>: verschil met 2024.</li>
+</ul>
+<p class="mut">Door afronding kan de som van de medianen een zetel afwijken van het totaal.</p>
+
+<h2 id="nl-coalitie">5. Coalitie bouwen</h2>
+<ol>
+ <li>Ga naar <span class="ui">Coalitie</span> en klik onderaan bij <span class="ui">Partijen aanduiden</span> op de partijen die je wilt samenzetten. Klik opnieuw om een partij weg te halen, of op <span class="ui">Alles wissen</span>.</li>
+ <li>Hun zetels kleuren in het halfrond; de rest blijft grijs. De balk toont hoeveel zetels de coalitie heeft; de streep is de meerderheid.</li>
+ <li>Het oordeel eronder zegt of de coalitie een meerderheid heeft in de projectie, en de <b>kans</b>: in hoeveel procent van de simulaties ze een meerderheid haalt.</li>
+</ol>
+<p>Elk parlement onthoudt zijn eigen coalitie.</p>
+<h3>Federaal: Kamer en Senaat samen</h3>
+<p>Bij Federaal kies je één coalitie voor beide kamers. Je ziet twee halfronden en één tabel per taalgroep (Nederlandstalig en Franstalig), met het totaal en tweederde. Drie oordelen:</p>
+<ul>
+ <li><b>Regering met meerderheid in de Kamer</b>: meer dan 75 van de 150 zetels;</li>
+ <li><b>Grondwetsherziening</b>: tweederde in Kamer en Senaat;</li>
+ <li><b>Bijzondere wet (staatshervorming)</b>: een meerderheid in elke taalgroep en tweederde in totaal, in beide kamers.</li>
+</ul>
+<p>Met de schakelaar <span class="ui">Senaat</span> kies je of de Senaat <span class="ui">Volgt de nieuwe verkiezing</span> of <span class="ui">Blijft zoals in 2024</span>, alsof alleen de Kamer opnieuw verkozen wordt.</p>
+<h3>Brussel</h3>
+<p>De Brusselse regering heeft een meerderheid nodig in elke taalgroep. Het halfrond heeft daarom een vak per taalgroep (links Frans, rechts Nederlands) en er is een balk voor elke taalgroep en voor het hele parlement.</p>
+
+<h2 id="nl-kieskring">6. Zetels per kieskring</h2>
+<p>De tabel <span class="ui">Kieskringen</span> toont per kieskring en per partij de mediaan van de zetels en de verwachte stemmen in procent. Grijze cellen zitten onder de kiesdrempel van 5%. Bij Waals zijn dat provincies, bij Brussel de twee taalgroepen, bij Europees de kiescolleges.</p>
+
+<h2 id="nl-uitslagen">7. Uitslagen 2003–2024</h2>
+<p>Onder <span class="ui">Uitslagen</span> zie je de zetels per verkiezing sinds 2003, met de huidige projectie bovenaan (<span class="ui">Nu</span>), daarna een tabel met stemmen en zetels per verkiezing. Kies onder <span class="ui">Detail</span> een jaar om de cijfers per kieskring te zien (Kamer) of de totalen (andere parlementen). Partijnamen staan zoals ze toen heetten.</p>
+
+<h2 id="nl-peilingen">8. Peilingen invoeren</h2>
+<p>De app bevat al de gepubliceerde peilingen sinds 2024 (onder andere De Grote Peiling van Ipsos, iVOX en Dedicated). Een eigen peiling voeg je zo toe:</p>
+<ol>
+ <li>Ga naar <span class="ui">Peilingen</span> en zoek het blok <span class="ui">Peiling toevoegen</span>.</li>
+ <li>Kies de <b>Regio</b>: Vlaanderen, Wallonië, Brussel of Duitstalige Gemeenschap. Peilingen worden altijd per regio ingevoerd, niet per parlement.</li>
+ <li>Vul <b>Einde veldwerk</b> (datum), <b>Peiler</b> (bv. Ipsos), eventueel de <b>Opdrachtgever</b> (bv. HLN, VTM) en de <b>Steekproef</b> (aantal ondervraagden) in.</li>
+ <li>Vul de percentages per partij in. Minstens twee partijen; lege vakken tellen niet mee. Als de som niet 100 is, herschaalt de app.</li>
+ <li>Klik op <span class="ui">Opslaan</span>. Alles wordt meteen opnieuw berekend.</li>
+</ol>
+<p>Onder <span class="ui">Alle peilingen</span> staan alle peilingen van de gekozen regio. Met <span class="ui">Negeren</span> laat je een peiling buiten het gemiddelde (<span class="ui">Meetellen</span> zet ze terug). Eigen peilingen zijn gemarkeerd met <i>eigen</i> en kun je met <span class="ui">Wissen</span> verwijderen.</p>
+<div class="tip">Eigen peilingen worden in je browser op dit toestel bewaard. Op een ander toestel of in een andere browser zie je ze niet. In de versie op claude.ai worden ze gedeeld opgeslagen; de statusregel bovenaan zegt welke opslag gebruikt wordt.</div>
+<p>Als je van tabblad wisselt, springt de regio mee (bv. Waals → Wallonië), zolang je in het formulier nog niets hebt ingevuld.</p>
+
+<h2 id="nl-gemiddelde">9. Het gemiddelde</h2>
+<p>De grafiek toont per regio het gemiddelde zoals het op elk moment was (lijnen) en de afzonderlijke peilingen (punten). De tabel <span class="ui">Gemiddelde nu</span> geeft per partij het huidige gemiddelde, de onzekerheid (± 1σ), de uitslag van 2024 en het verschil.</p>
+<p>Zo wordt het gemiddelde berekend, naar het voorbeeld van FiveThirtyEight:</p>
+<ul>
+ <li><b>Recentheid</b>: een peiling verliest de helft van haar gewicht na elke halfwaardetijd (standaard 90 dagen).</li>
+ <li><b>Steekproef</b>: gewicht √(steekproef/1000), maximaal 2.</li>
+ <li><b>Peiler</b>: het gewicht uit de nauwkeurigheidsscore (0,5 tot 1,5).</li>
+ <li><b>Huiseffect</b>: optioneel wordt de systematische afwijking van elke peiler tegenover de andere peilers eruit gehaald.</li>
+</ul>
+<p>Daarna wordt de verschuiving per regio toegepast op de uitslag van 2024 in elke kieskring, en verdeelt D'Hondt de zetels. Een Monte-Carlosimulatie voegt peilingfout en lokale ruis toe; zo ontstaan de 80%-intervallen en de coalitiekansen. Alle details staan onder <span class="ui">Methode</span>.</p>
+
+<h2 id="nl-peilers">10. Nauwkeurigheid per peiler</h2>
+<p>Onder <span class="ui">Peilers</span> krijgt elke peiler een score van A+ tot D. Elke peiling uit de laatste 100 dagen voor de Kamerverkiezingen van 2019 en 2024 is vergeleken met de uitslag in haar regio.</p>
+<ul>
+ <li><b>Gem. fout</b>: gemiddelde afwijking in procentpunten.</li>
+ <li><b>Plus-minus</b>: fout van de peiler min de fout van de andere peilers bij dezelfde verkiezing, gecorrigeerd voor steekproef en afstand tot de verkiezing. Negatief is beter.</li>
+ <li><b>Gewicht</b>: hoe zwaar de peiler meetelt in het gemiddelde (0,5 tot 1,5; peilers zonder historiek 0,9).</li>
+</ul>
+<p>Open <span class="ui">Score van elke peiling voor 2019 en 2024</span> voor de cijfers per peiling.</p>
+
+<h2 id="nl-instellingen">11. Instellingen</h2>
+<div class="scroll"><table>
+ <tr><th>Instelling</th><th>Betekenis</th></tr>
+ <tr><td>Bron van de scores</td><td><b>Gewogen gemiddelde</b> (standaard), <b>Laatste peiling</b> (ontbrekende partijen aangevuld met het gemiddelde), <b>Uitslag 2024</b>, of <b>Eigen scenario</b>: vul zelf percentages per regio in.</td></tr>
+ <tr><td>Peildatum</td><td>Toont het gemiddelde zoals het op die dag was. Handig om terug te kijken.</td></tr>
+ <tr><td>Halfwaardetijd</td><td>Na hoeveel dagen een peiling half zo zwaar weegt.</td></tr>
+ <tr><td>Huiseffecten corrigeren</td><td>Ja/nee: systematische afwijking per peiler wegwerken.</td></tr>
+ <tr><td>Swing naar kieskring</td><td><b>Proportioneel</b> (een partij die 10% groeit, groeit overal 10%) of <b>Uniform</b> (overal hetzelfde aantal procentpunten).</td></tr>
+ <tr><td>Peilingfout (pp)</td><td>Extra onzekerheid bovenop de steekproeffout, voor een partij van 10%.</td></tr>
+ <tr><td>Lokale ruis</td><td>Hoeveel een kieskring willekeurig kan afwijken van de regio.</td></tr>
+ <tr><td>Simulaties</td><td>500, 2000 of 5000. Meer is nauwkeuriger maar trager.</td></tr>
+ <tr><td>Gewicht per peiler</td><td>Met <b>Gewicht uit nauwkeurigheid</b> volgt het gewicht uit de score; zet het uit om elke peiler met een schuifbalk zelf te wegen.</td></tr>
+</table></div>
+<p>Al je instellingen, het gekozen tabblad en je coalities worden onthouden.</p>
+
+<h2 id="nl-app">12. Installeren als app</h2>
+<p>De simulator werkt als app op gsm, tablet en computer (PWA), ook zonder internet.</p>
+<ul>
+ <li><b>iPhone/iPad</b>: open de pagina in Safari, tik op de deelknop (vierkant met pijl) en kies <i>Zet op beginscherm</i>.</li>
+ <li><b>Android</b>: open de pagina in Chrome, tik op het menu (⋮) en kies <i>App installeren</i> of <i>Toevoegen aan startscherm</i>.</li>
+ <li><b>Computer</b>: klik in Chrome of Edge op het installatie-icoon rechts in de adresbalk.</li>
+</ul>
+<p>Updates komen vanzelf: met verbinding haalt de app altijd de nieuwste versie op. Zonder netwerk gebruikt ze de laatst opgeslagen versie.</p>
+
+<h2 id="nl-tips">13. Tips en vragen</h2>
+<ul>
+ <li><b>Waarom wijkt Brussel (Franse taalgroep) af?</b> Met de cijfers van 2024 geeft het model MR 19 en PTB 16 in plaats van 20 en 15. Alle andere parlementen kloppen exact.</li>
+ <li><b>DéFI in Wallonië</b>: Waalse peilingen meten DéFI zelden, dus volgt die partij daar ‘andere’.</li>
+ <li><b>Europees, Franstalig</b>: volgt de Waalse peiling; Brusselse Franstaligen worden niet apart gepeild.</li>
+ <li><b>Wat betekent ‘kans’?</b> Het aandeel van de simulaties waarin iets gebeurt, bv. dat een coalitie een meerderheid haalt.</li>
+ <li><b>Terug naar de echte uitslag?</b> Kies bij Instellingen <i>Uitslag 2024</i>.</li>
+</ul>
+</article>
+
+<!-- ===================================================== FRANÇAIS -->
+<article lang="fr" data-lang="fr" hidden>
+<div class="top"><div><h1>Mode d'emploi</h1><p>Simulateur électoral Belgique · <span class="credit"></span></p></div></div>
+
+<p>Le Simulateur électoral transforme les sondages en sièges pour tous les parlements belges. Vous pouvez encoder vos propres sondages ; l'application en calcule une moyenne pondérée, à la manière de FiveThirtyEight (Nate Silver), la répercute dans chaque circonscription et répartit les sièges selon D'Hondt et le seuil électoral. Des milliers de simulations montrent le degré de certitude du résultat.</p>
+
+<nav class="toc" aria-label="Sommaire"><b>Sommaire</b><ol>
+ <li><a href="#fr-ecran">L'écran</a></li>
+ <li><a href="#fr-langue">Choisir la langue</a></li>
+ <li><a href="#fr-parlements">Les parlements</a></li>
+ <li><a href="#fr-sieges">Sièges et hémicycle</a></li>
+ <li><a href="#fr-coalition">Former une coalition</a></li>
+ <li><a href="#fr-circ">Sièges par circonscription</a></li>
+ <li><a href="#fr-resultats">Résultats 2003–2024</a></li>
+ <li><a href="#fr-sondages">Encoder des sondages</a></li>
+ <li><a href="#fr-moyenne">La moyenne</a></li>
+ <li><a href="#fr-instituts">Précision par institut</a></li>
+ <li><a href="#fr-reglages">Réglages</a></li>
+ <li><a href="#fr-app">Installer comme application</a></li>
+ <li><a href="#fr-faq">Conseils et questions</a></li>
+</ol></nav>
+
+<h2 id="fr-ecran">1. L'écran</h2>
+<ul>
+ <li><b>En haut</b> : le titre, le choix de la langue (<span class="ui">NL FR DE EN</span>) et une ligne d'état indiquant le nombre de simulations et l'endroit où vos sondages sont enregistrés.</li>
+ <li><b>Les onglets</b> en dessous choisissent le parlement. L'onglet actif est souligné en rouge et porte un drapeau ou un emblème.</li>
+ <li><b>Sous les onglets</b> apparaît parfois un second choix (Chambre ou Sénat pour Fédéral, le collège pour Europe) et, à droite, la barre <span class="ui">Aller à</span> : Sièges, Coalition, Circonscriptions, Résultats, Sondages, Instituts, Réglages et Méthode. Cette barre reste visible quand vous faites défiler la page.</li>
+ <li>Les <b>touches fléchées</b> permettent de passer d'un onglet ou d'un bouton à l'autre dans un groupe.</li>
+</ul>
+
+<h2 id="fr-langue">2. Choisir la langue</h2>
+<p>Choisissez en haut à droite <span class="ui">NL</span>, <span class="ui">FR</span>, <span class="ui">DE</span> ou <span class="ui">EN</span>. L'application retient votre choix. Lors de la première visite, elle suit la langue de votre appareil.</p>
+<p>L'ordre des onglets dépend de la langue : vos propres entités fédérées viennent en premier. En français : Fédéral, Wallonie, Wallonie-Bruxelles, Bruxelles, Flandre, Germanophone, Europe. En néerlandais et en anglais, la Flandre vient d'abord ; en allemand, la Communauté germanophone. Pour Europe, c'est le collège de votre langue qui s'ouvre par défaut.</p>
+<p>Ce mode d'emploi existe dans les mêmes quatre langues ; choisissez la langue en haut.</p>
+
+<h2 id="fr-parlements">3. Les parlements</h2>
+<div class="scroll"><table>
+ <tr><th>Onglet</th><th>Contenu</th></tr>
+ <tr><td><b>Fédéral</b></td><td>Basculez entre <span class="ui">Chambre</span> (150 sièges, 11 circonscriptions) et <span class="ui">Sénat</span> (60 sièges). Le Sénat n'est pas élu directement ; l'application le déduit des élections régionales et des voix de la Chambre (voir ci-dessous).</td></tr>
+ <tr><td><b>Wallonie</b></td><td>Parlement de Wallonie, 75 sièges, calculés par province (approximation de l'apparentement).</td></tr>
+ <tr><td><b>Wallonie-Bruxelles</b></td><td>Parlement de la Fédération Wallonie-Bruxelles : les 75 députés wallons plus 19 francophones bruxellois, répartis selon D'Hondt sur les sièges de chaque groupe dans le groupe linguistique français de Bruxelles.</td></tr>
+ <tr><td><b>Bruxelles</b></td><td>Parlement de la Région de Bruxelles-Capitale, 89 sièges : 72 dans le groupe français et 17 dans le groupe néerlandais, répartis séparément.</td></tr>
+ <tr><td><b>Flandre</b></td><td>Parlement flamand, 124 sièges : 118 dans les cinq provinces et 6 pour les néerlandophones de Bruxelles.</td></tr>
+ <tr><td><b>Germanophone</b></td><td>Parlement de la Communauté germanophone, 25 sièges, D'Hondt sans seuil.</td></tr>
+ <tr><td><b>Europe</b></td><td>Les 22 sièges belges, par collège : <span class="ui">Néerlandophone</span> (13), <span class="ui">Francophone</span> (8), <span class="ui">Germanophone</span> (1) ou <span class="ui">Ensemble</span> (22).</td></tr>
+</table></div>
+<h3>Comment le Sénat est composé</h3>
+<p>Les 29 sénateurs néerlandophones des entités fédérées sont répartis selon D'Hondt sur les voix du Parlement flamand, les 20 francophones sur les voix du Parlement de Wallonie et du groupe français à Bruxelles. Les 10 cooptés (6 NL, 4 FR) vont aux plus grands restes sur les voix de la Chambre. Le sénateur germanophone revient au plus grand parti du parlement de la Communauté germanophone. Avec les résultats de 2024, on retrouve exactement le Sénat réel. La partie <span class="ui">Composition</span> montre la répartition par groupe.</p>
+<h3>Un lien vers un seul parlement</h3>
+<p>Chaque onglet a sa propre adresse, par exemple <code>#waals</code>, <code>#federaal-senaat</code> ou <code>#europees-fr</code>. Copiez la barre d'adresse pour envoyer quelqu'un directement vers ce parlement.</p>
+
+<h2 id="fr-sieges">4. Sièges et hémicycle</h2>
+<p>En haut de chaque onglet se trouve l'<b>hémicycle</b> avec les sièges projetés par parti, le total, le nombre nécessaire pour une majorité et le premier parti. Dans le tableau à côté :</p>
+<ul>
+ <li><b>2024</b> et <b>2019</b> : sièges aux élections précédentes ;</li>
+ <li><b>Projection</b> : la médiane de toutes les simulations ;</li>
+ <li><b>80%</b> : l'intervalle dans lequel le parti se situe dans 8 simulations sur 10, avec la barre et le trait (médiane) ;</li>
+ <li><b>Δ</b> : différence avec 2024.</li>
+</ul>
+<p class="mut">À cause des arrondis, la somme des médianes peut différer d'un siège du total.</p>
+
+<h2 id="fr-coalition">5. Former une coalition</h2>
+<ol>
+ <li>Allez à <span class="ui">Coalition</span> et cliquez en bas, sous <span class="ui">Choisir les partis</span>, sur les partis à réunir. Cliquez à nouveau pour retirer un parti, ou sur <span class="ui">Tout effacer</span>.</li>
+ <li>Leurs sièges se colorent dans l'hémicycle ; le reste reste gris. La barre montre le nombre de sièges de la coalition ; le trait marque la majorité.</li>
+ <li>Le verdict indique si la coalition est majoritaire dans la projection, et la <b>probabilité</b> : le pourcentage de simulations où elle obtient une majorité.</li>
+</ol>
+<p>Chaque parlement retient sa propre coalition.</p>
+<h3>Fédéral : Chambre et Sénat ensemble</h3>
+<p>Pour Fédéral, vous choisissez une seule coalition pour les deux chambres. Vous voyez deux hémicycles et un tableau par groupe linguistique (néerlandophone et francophone), avec le total et les deux tiers. Trois verdicts :</p>
+<ul>
+ <li><b>Gouvernement majoritaire à la Chambre</b> : plus de 75 des 150 sièges ;</li>
+ <li><b>Révision de la Constitution</b> : deux tiers à la Chambre et au Sénat ;</li>
+ <li><b>Loi spéciale (réforme de l'État)</b> : une majorité dans chaque groupe linguistique et deux tiers au total, dans les deux chambres.</li>
+</ul>
+<p>Le sélecteur <span class="ui">Sénat</span> permet de choisir si le Sénat <span class="ui">Suit la nouvelle élection</span> ou <span class="ui">Reste comme en 2024</span>, comme si seule la Chambre était réélue.</p>
+<h3>Bruxelles</h3>
+<p>Le gouvernement bruxellois doit être majoritaire dans chaque groupe linguistique. L'hémicycle a donc une partie par groupe (à gauche le français, à droite le néerlandais) et il y a une barre pour chaque groupe et pour tout le parlement.</p>
+
+<h2 id="fr-circ">6. Sièges par circonscription</h2>
+<p>Le tableau <span class="ui">Circonscriptions</span> montre, par circonscription et par parti, la médiane des sièges et le pourcentage de voix attendu. Les cases grises sont sous le seuil de 5 %. Pour la Wallonie, ce sont les provinces ; pour Bruxelles, les deux groupes linguistiques ; pour l'Europe, les collèges.</p>
+
+<h2 id="fr-resultats">7. Résultats 2003–2024</h2>
+<p>Sous <span class="ui">Résultats</span>, vous voyez les sièges à chaque élection depuis 2003, avec la projection actuelle en haut (<span class="ui">Auj.</span>), puis un tableau des voix et sièges par élection. Choisissez une année sous <span class="ui">Détail</span> pour voir les chiffres par circonscription (Chambre) ou les totaux (autres parlements). Les partis portent le nom qu'ils avaient à l'époque.</p>
+
+<h2 id="fr-sondages">8. Encoder des sondages</h2>
+<p>L'application contient déjà les sondages publiés depuis 2024 (notamment le Grand Baromètre d'Ipsos, iVOX et Dedicated). Pour ajouter votre propre sondage :</p>
+<ol>
+ <li>Allez à <span class="ui">Sondages</span>, bloc <span class="ui">Ajouter un sondage</span>.</li>
+ <li>Choisissez la <b>Région</b> : Flandre, Wallonie, Bruxelles ou Communauté germanophone. Les sondages s'encodent toujours par région, pas par parlement.</li>
+ <li>Indiquez la <b>Fin du terrain</b> (date), l'<b>Institut</b> (p. ex. Ipsos), éventuellement le <b>Commanditaire</b> (p. ex. Le Soir, RTL) et l'<b>Échantillon</b> (nombre de personnes interrogées).</li>
+ <li>Encodez les pourcentages par parti. Au moins deux partis ; les cases vides ne comptent pas. Si la somme n'est pas 100, l'application la remet à l'échelle.</li>
+ <li>Cliquez sur <span class="ui">Enregistrer</span>. Tout est recalculé immédiatement.</li>
+</ol>
+<p>Sous <span class="ui">Tous les sondages</span> figurent tous les sondages de la région choisie. <span class="ui">Ignorer</span> exclut un sondage de la moyenne (<span class="ui">Inclure</span> le remet). Vos propres sondages sont marqués et peuvent être retirés avec <span class="ui">Supprimer</span>.</p>
+<div class="tip">Vos sondages sont enregistrés dans votre navigateur, sur cet appareil. Sur un autre appareil ou un autre navigateur, vous ne les verrez pas. Dans la version sur claude.ai, ils sont enregistrés et partagés ; la ligne d'état en haut indique l'enregistrement utilisé.</div>
+<p>Quand vous changez d'onglet, la région suit (p. ex. Wallonie-Bruxelles → Wallonie), tant que vous n'avez encore rien rempli dans le formulaire.</p>
+
+<h2 id="fr-moyenne">9. La moyenne</h2>
+<p>Le graphique montre par région la moyenne telle qu'elle était à chaque moment (lignes) et les sondages individuels (points). Le tableau <span class="ui">Moyenne actuelle</span> donne par parti la moyenne, l'incertitude (± 1σ), le résultat de 2024 et l'écart.</p>
+<p>La moyenne est calculée sur le modèle de FiveThirtyEight :</p>
+<ul>
+ <li><b>Récence</b> : un sondage perd la moitié de son poids à chaque demi-vie (90 jours par défaut).</li>
+ <li><b>Échantillon</b> : poids √(échantillon/1000), au maximum 2.</li>
+ <li><b>Institut</b> : le poids tiré de la note de précision (0,5 à 1,5).</li>
+ <li><b>Effet maison</b> : en option, l'écart systématique de chaque institut par rapport aux autres est retiré.</li>
+</ul>
+<p>Le glissement par région est ensuite appliqué au résultat de 2024 dans chaque circonscription, puis D'Hondt répartit les sièges. Une simulation de Monte-Carlo ajoute l'erreur de sondage et du bruit local ; on obtient ainsi les intervalles de 80 % et les probabilités de coalition. Tous les détails se trouvent sous <span class="ui">Méthode</span>.</p>
+
+<h2 id="fr-instituts">10. Précision par institut</h2>
+<p>Sous <span class="ui">Instituts</span>, chaque institut reçoit une note de A+ à D. Chaque sondage des 100 derniers jours avant les élections fédérales de 2019 et 2024 a été comparé au résultat dans sa région.</p>
+<ul>
+ <li><b>Erreur moy.</b> : écart moyen en points de pourcentage.</li>
+ <li><b>Plus-minus</b> : l'erreur de l'institut moins celle des autres instituts pour la même élection, corrigée pour l'échantillon et la distance à l'élection. Négatif, c'est mieux.</li>
+ <li><b>Poids</b> : l'importance de l'institut dans la moyenne (0,5 à 1,5 ; 0,9 sans historique).</li>
+</ul>
+<p>Ouvrez <span class="ui">Score de chaque sondage pour 2019 et 2024</span> pour voir le détail par sondage.</p>
+
+<h2 id="fr-reglages">11. Réglages</h2>
+<div class="scroll"><table>
+ <tr><th>Réglage</th><th>Signification</th></tr>
+ <tr><td>Source des scores</td><td><b>Moyenne pondérée</b> (par défaut), <b>Dernier sondage</b> (partis manquants complétés par la moyenne), <b>Résultat 2024</b>, ou <b>Scénario personnel</b> : encodez vous-même des pourcentages par région.</td></tr>
+ <tr><td>Date de référence</td><td>Affiche la moyenne telle qu'elle était ce jour-là.</td></tr>
+ <tr><td>Demi-vie</td><td>Après combien de jours un sondage ne pèse plus que la moitié.</td></tr>
+ <tr><td>Corriger les effets maison</td><td>Oui/non : retirer l'écart systématique de chaque institut.</td></tr>
+ <tr><td>Report vers la circonscription</td><td><b>Proportionnel</b> (un parti qui progresse de 10 % progresse de 10 % partout) ou <b>Uniforme</b> (le même nombre de points partout).</td></tr>
+ <tr><td>Erreur de sondage (pp)</td><td>Incertitude supplémentaire en plus de l'erreur d'échantillonnage, pour un parti à 10 %.</td></tr>
+ <tr><td>Bruit local</td><td>Dans quelle mesure une circonscription peut s'écarter au hasard de la région.</td></tr>
+ <tr><td>Simulations</td><td>500, 2000 ou 5000. Plus c'est précis, plus c'est lent.</td></tr>
+ <tr><td>Poids par institut</td><td>Avec <b>Poids selon la précision</b>, le poids découle de la note ; désactivez-le pour pondérer chaque institut vous-même avec un curseur.</td></tr>
+</table></div>
+<p>Vos réglages, l'onglet choisi et vos coalitions sont mémorisés.</p>
+
+<h2 id="fr-app">12. Installer comme application</h2>
+<p>Le simulateur fonctionne comme une application sur smartphone, tablette et ordinateur (PWA), même sans internet.</p>
+<ul>
+ <li><b>iPhone/iPad</b> : ouvrez la page dans Safari, touchez le bouton de partage (carré avec flèche) et choisissez <i>Sur l'écran d'accueil</i>.</li>
+ <li><b>Android</b> : ouvrez la page dans Chrome, touchez le menu (⋮) et choisissez <i>Installer l'application</i> ou <i>Ajouter à l'écran d'accueil</i>.</li>
+ <li><b>Ordinateur</b> : dans Chrome ou Edge, cliquez sur l'icône d'installation à droite de la barre d'adresse.</li>
+</ul>
+<p>Les mises à jour sont automatiques : avec une connexion, l'application charge toujours la dernière version. Sans réseau, elle utilise la dernière version enregistrée.</p>
+
+<h2 id="fr-faq">13. Conseils et questions</h2>
+<ul>
+ <li><b>Pourquoi Bruxelles (groupe français) diffère-t-il ?</b> Avec les chiffres de 2024, le modèle donne MR 19 et PTB 16 au lieu de 20 et 15. Tous les autres parlements sont exacts.</li>
+ <li><b>DéFI en Wallonie</b> : les sondages wallons mesurent rarement DéFI ; le parti y suit donc « autres ».</li>
+ <li><b>Europe, collège francophone</b> : suit le sondage wallon ; les francophones bruxellois ne sont pas sondés séparément.</li>
+ <li><b>Que signifie « probabilité » ?</b> La part des simulations où quelque chose se produit, p. ex. qu'une coalition obtienne une majorité.</li>
+ <li><b>Revenir au résultat réel ?</b> Choisissez <i>Résultat 2024</i> dans les réglages.</li>
+</ul>
+</article>
+
+<!-- ===================================================== DEUTSCH -->
+<article lang="de" data-lang="de" hidden>
+<div class="top"><div><h1>Anleitung</h1><p>Wahlsimulator Belgien · <span class="credit"></span></p></div></div>
+
+<p>Der Wahlsimulator rechnet Umfragen in Sitze für alle belgischen Parlamente um. Sie können eigene Umfragen eingeben; die App bildet daraus einen gewichteten Durchschnitt nach dem Vorbild von FiveThirtyEight (Nate Silver), überträgt ihn auf jeden Wahlkreis und verteilt die Sitze nach D'Hondt mit Sperrklausel. Tausende Simulationen zeigen, wie sicher das Ergebnis ist.</p>
+
+<nav class="toc" aria-label="Inhalt"><b>Inhalt</b><ol>
+ <li><a href="#de-bildschirm">Der Bildschirm</a></li>
+ <li><a href="#de-sprache">Sprache wählen</a></li>
+ <li><a href="#de-parlamente">Die Parlamente</a></li>
+ <li><a href="#de-sitze">Sitze und Halbrund</a></li>
+ <li><a href="#de-koalition">Koalition bilden</a></li>
+ <li><a href="#de-wahlkreis">Sitze pro Wahlkreis</a></li>
+ <li><a href="#de-ergebnisse">Ergebnisse 2003–2024</a></li>
+ <li><a href="#de-umfragen">Umfragen eingeben</a></li>
+ <li><a href="#de-durchschnitt">Der Durchschnitt</a></li>
+ <li><a href="#de-institute">Genauigkeit pro Institut</a></li>
+ <li><a href="#de-einstellungen">Einstellungen</a></li>
+ <li><a href="#de-app">Als App installieren</a></li>
+ <li><a href="#de-fragen">Tipps und Fragen</a></li>
+</ol></nav>
+
+<h2 id="de-bildschirm">1. Der Bildschirm</h2>
+<ul>
+ <li><b>Oben</b>: der Titel, die Sprachwahl (<span class="ui">NL FR DE EN</span>) und eine Statuszeile mit der Zahl der Simulationen und dem Speicherort Ihrer Umfragen.</li>
+ <li><b>Die Reiter</b> darunter wählen das Parlament. Der aktive Reiter ist rot unterstrichen und trägt eine Flagge oder ein Emblem.</li>
+ <li><b>Unter den Reitern</b> erscheint manchmal eine zweite Auswahl (Kammer oder Senat bei Föderal, das Wahlkollegium bei Europa) und rechts die Leiste <span class="ui">Springen zu</span>: Sitze, Koalition, Wahlkreise, Ergebnisse, Umfragen, Institute, Einstellungen und Methode. Diese Leiste bleibt beim Scrollen oben stehen.</li>
+ <li>Mit den <b>Pfeiltasten</b> wechseln Sie zwischen Reitern und Schaltflächen einer Gruppe.</li>
+</ul>
+
+<h2 id="de-sprache">2. Sprache wählen</h2>
+<p>Wählen Sie oben rechts <span class="ui">NL</span>, <span class="ui">FR</span>, <span class="ui">DE</span> oder <span class="ui">EN</span>. Die App merkt sich Ihre Wahl. Beim ersten Besuch folgt sie der Sprache Ihres Geräts.</p>
+<p>Die Reihenfolge der Reiter hängt von der Sprache ab: die eigenen Gliedstaaten zuerst. Auf Deutsch: Föderal, DG, Wallonien, Wallonie-Brüssel, Brüssel, Flandern, Europa. Auf Französisch steht Wallonien vorn, auf Niederländisch und Englisch Flandern. Bei Europa öffnet sich standardmäßig das Wahlkollegium Ihrer Sprache.</p>
+<p>Diese Anleitung gibt es in denselben vier Sprachen; wählen Sie die Sprache oben.</p>
+
+<h2 id="de-parlamente">3. Die Parlamente</h2>
+<div class="scroll"><table>
+ <tr><th>Reiter</th><th>Inhalt</th></tr>
+ <tr><td><b>Föderal</b></td><td>Umschalten zwischen <span class="ui">Kammer</span> (150 Sitze, 11 Wahlkreise) und <span class="ui">Senat</span> (60 Sitze). Der Senat wird nicht direkt gewählt; die App leitet ihn aus den Regionalwahlen und den Kammerstimmen ab (siehe unten).</td></tr>
+ <tr><td><b>DG</b></td><td>Parlament der Deutschsprachigen Gemeinschaft, 25 Sitze, D'Hondt ohne Sperrklausel.</td></tr>
+ <tr><td><b>Wallonien</b></td><td>Wallonisches Parlament, 75 Sitze, pro Provinz berechnet (Annäherung an die Listenverbindung).</td></tr>
+ <tr><td><b>Wallonie-Brüssel</b></td><td>Parlament der Föderation Wallonie-Brüssel: die 75 wallonischen Abgeordneten plus 19 französischsprachige Brüsseler, nach D'Hondt verteilt auf die Sitze jeder Fraktion in der französischen Sprachgruppe Brüssels.</td></tr>
+ <tr><td><b>Brüssel</b></td><td>Parlament der Region Brüssel-Hauptstadt, 89 Sitze: 72 in der französischen und 17 in der niederländischen Sprachgruppe, getrennt verteilt.</td></tr>
+ <tr><td><b>Flandern</b></td><td>Flämisches Parlament, 124 Sitze: 118 in den fünf Provinzen und 6 für die niederländischsprachigen Brüsseler.</td></tr>
+ <tr><td><b>Europa</b></td><td>Die 22 belgischen Sitze, pro Wahlkollegium: <span class="ui">Niederländischsprachig</span> (13), <span class="ui">Französischsprachig</span> (8), <span class="ui">Deutschsprachig</span> (1) oder <span class="ui">Zusammen</span> (22).</td></tr>
+</table></div>
+<h3>So setzt sich der Senat zusammen</h3>
+<p>Die 29 niederländischsprachigen Senatoren der Gliedstaaten werden nach D'Hondt auf die Stimmen für das Flämische Parlament verteilt, die 20 französischsprachigen auf die Stimmen für das Wallonische Parlament und die französische Sprachgruppe in Brüssel. Die 10 kooptierten Senatoren (6 NL, 4 FR) gehen an die größten Reste der Kammerstimmen. Der deutschsprachige Senator geht an die größte Partei im Parlament der DG. Mit dem Ergebnis von 2024 ergibt das genau den echten Senat. Der Teil <span class="ui">Zusammensetzung</span> zeigt die Verteilung pro Gruppe.</p>
+<h3>Ein Link zu einem Parlament</h3>
+<p>Jeder Reiter hat eine eigene Adresse, zum Beispiel <code>#duitstalig</code>, <code>#federaal-senaat</code> oder <code>#europees-dg</code>. Kopieren Sie die Adresszeile, um jemanden direkt zu diesem Parlament zu schicken.</p>
+
+<h2 id="de-sitze">4. Sitze und Halbrund</h2>
+<p>Oben auf jedem Reiter steht das <b>Halbrund</b> mit den projizierten Sitzen pro Partei, der Gesamtzahl, der Zahl für eine Mehrheit und der größten Partei. In der Tabelle daneben:</p>
+<ul>
+ <li><b>2024</b> und <b>2019</b>: Sitze bei den letzten Wahlen;</li>
+ <li><b>Projektion</b>: der Median aller Simulationen;</li>
+ <li><b>80%</b>: der Bereich, in dem die Partei in 8 von 10 Simulationen liegt, mit Balken und Strich (Median);</li>
+ <li><b>Δ</b>: Unterschied zu 2024.</li>
+</ul>
+<p class="mut">Durch Rundung kann die Summe der Mediane um einen Sitz von der Gesamtzahl abweichen.</p>
+
+<h2 id="de-koalition">5. Koalition bilden</h2>
+<ol>
+ <li>Gehen Sie zu <span class="ui">Koalition</span> und klicken Sie unten bei <span class="ui">Parteien auswählen</span> auf die Parteien, die Sie zusammenbringen möchten. Erneut klicken entfernt eine Partei, <span class="ui">Alles löschen</span> leert die Auswahl.</li>
+ <li>Ihre Sitze färben sich im Halbrund; der Rest bleibt grau. Der Balken zeigt die Sitze der Koalition; der Strich markiert die Mehrheit.</li>
+ <li>Das Urteil darunter sagt, ob die Koalition in der Projektion eine Mehrheit hat, und die <b>Chance</b>: in wie viel Prozent der Simulationen sie eine Mehrheit erreicht.</li>
+</ol>
+<p>Jedes Parlament merkt sich seine eigene Koalition.</p>
+<h3>Föderal: Kammer und Senat zusammen</h3>
+<p>Bei Föderal wählen Sie eine Koalition für beide Kammern. Sie sehen zwei Halbrunde und eine Tabelle pro Sprachgruppe (niederländisch- und französischsprachig) mit Gesamt und Zweidrittel. Drei Urteile:</p>
+<ul>
+ <li><b>Regierung mit Mehrheit in der Kammer</b>: mehr als 75 der 150 Sitze;</li>
+ <li><b>Verfassungsänderung</b>: Zweidrittel in Kammer und Senat;</li>
+ <li><b>Sondergesetz (Staatsreform)</b>: eine Mehrheit in jeder Sprachgruppe und Zweidrittel insgesamt, in beiden Kammern.</li>
+</ul>
+<p>Mit dem Schalter <span class="ui">Senat</span> wählen Sie, ob der Senat <span class="ui">Folgt der neuen Wahl</span> oder <span class="ui">Bleibt wie 2024</span>, als würde nur die Kammer neu gewählt.</p>
+<h3>Brüssel</h3>
+<p>Die Brüsseler Regierung braucht eine Mehrheit in jeder Sprachgruppe. Das Halbrund hat deshalb einen Teil pro Sprachgruppe (links Französisch, rechts Niederländisch), und es gibt einen Balken für jede Sprachgruppe und für das ganze Parlament.</p>
+
+<h2 id="de-wahlkreis">6. Sitze pro Wahlkreis</h2>
+<p>Die Tabelle <span class="ui">Wahlkreise</span> zeigt pro Wahlkreis und Partei den Median der Sitze und den erwarteten Stimmenanteil in Prozent. Graue Zellen liegen unter der Sperrklausel von 5 %. Bei Wallonien sind das die Provinzen, bei Brüssel die zwei Sprachgruppen, bei Europa die Wahlkollegien.</p>
+
+<h2 id="de-ergebnisse">7. Ergebnisse 2003–2024</h2>
+<p>Unter <span class="ui">Ergebnisse</span> sehen Sie die Sitze bei jeder Wahl seit 2003, mit der aktuellen Projektion oben (<span class="ui">Jetzt</span>), danach eine Tabelle mit Stimmen und Sitzen pro Wahl. Wählen Sie unter <span class="ui">Detail</span> ein Jahr, um die Zahlen pro Wahlkreis (Kammer) oder die Gesamtzahlen (andere Parlamente) zu sehen. Parteinamen stehen so, wie sie damals hießen.</p>
+
+<h2 id="de-umfragen">8. Umfragen eingeben</h2>
+<p>Die App enthält bereits die seit 2024 veröffentlichten Umfragen (u. a. Ipsos, iVOX und Dedicated). So fügen Sie eine eigene Umfrage hinzu:</p>
+<ol>
+ <li>Gehen Sie zu <span class="ui">Umfragen</span>, Block <span class="ui">Umfrage hinzufügen</span>.</li>
+ <li>Wählen Sie die <b>Region</b>: Flandern, Wallonien, Brüssel oder Deutschsprachige Gemeinschaft. Umfragen werden immer pro Region eingegeben, nicht pro Parlament.</li>
+ <li>Geben Sie <b>Ende der Feldarbeit</b> (Datum), <b>Institut</b> (z. B. Ipsos), eventuell den <b>Auftraggeber</b> (z. B. BRF, GrenzEcho) und die <b>Stichprobe</b> (Zahl der Befragten) ein.</li>
+ <li>Tragen Sie die Prozente pro Partei ein. Mindestens zwei Parteien; leere Felder zählen nicht. Ergibt die Summe nicht 100, skaliert die App sie um.</li>
+ <li>Klicken Sie auf <span class="ui">Speichern</span>. Alles wird sofort neu berechnet.</li>
+</ol>
+<p>Unter <span class="ui">Alle Umfragen</span> stehen alle Umfragen der gewählten Region. <span class="ui">Ignorieren</span> nimmt eine Umfrage aus dem Durchschnitt (<span class="ui">Mitzählen</span> nimmt sie wieder auf). Eigene Umfragen sind markiert und lassen sich mit <span class="ui">Löschen</span> entfernen.</p>
+<div class="tip">Eigene Umfragen werden in Ihrem Browser auf diesem Gerät gespeichert. Auf einem anderen Gerät oder in einem anderen Browser sehen Sie sie nicht. In der Version auf claude.ai werden sie gemeinsam gespeichert; die Statuszeile oben zeigt, welcher Speicher verwendet wird.</div>
+<p>Wenn Sie den Reiter wechseln, wechselt die Region mit (z. B. DG → Deutschsprachige Gemeinschaft), solange das Formular noch leer ist.</p>
+
+<h2 id="de-durchschnitt">9. Der Durchschnitt</h2>
+<p>Die Grafik zeigt pro Region den Durchschnitt, wie er zu jedem Zeitpunkt war (Linien), und die einzelnen Umfragen (Punkte). Die Tabelle <span class="ui">Durchschnitt jetzt</span> zeigt pro Partei den aktuellen Durchschnitt, die Unsicherheit (± 1σ), das Ergebnis von 2024 und die Differenz.</p>
+<p>So wird der Durchschnitt berechnet, nach dem Vorbild von FiveThirtyEight:</p>
+<ul>
+ <li><b>Aktualität</b>: eine Umfrage verliert nach jeder Halbwertszeit (standardmäßig 90 Tage) die Hälfte ihres Gewichts.</li>
+ <li><b>Stichprobe</b>: Gewicht √(Stichprobe/1000), höchstens 2.</li>
+ <li><b>Institut</b>: das Gewicht aus der Genauigkeitswertung (0,5 bis 1,5).</li>
+ <li><b>Instituts-Effekt</b>: optional wird die systematische Abweichung jedes Instituts gegenüber den anderen herausgerechnet.</li>
+</ul>
+<p>Danach wird die Verschiebung pro Region auf das Ergebnis 2024 in jedem Wahlkreis übertragen, und D'Hondt verteilt die Sitze. Eine Monte-Carlo-Simulation fügt Umfragefehler und lokales Rauschen hinzu; so entstehen die 80-%-Bereiche und die Koalitionschancen. Alle Details stehen unter <span class="ui">Methode</span>.</p>
+
+<h2 id="de-institute">10. Genauigkeit pro Institut</h2>
+<p>Unter <span class="ui">Institute</span> erhält jedes Institut eine Note von A+ bis D. Jede Umfrage aus den letzten 100 Tagen vor den Kammerwahlen 2019 und 2024 wurde mit dem Ergebnis in ihrer Region verglichen.</p>
+<ul>
+ <li><b>Mittl. Fehler</b>: durchschnittliche Abweichung in Prozentpunkten.</li>
+ <li><b>Plus-minus</b>: Fehler des Instituts minus Fehler der anderen Institute bei derselben Wahl, korrigiert um Stichprobe und Abstand zur Wahl. Negativ ist besser.</li>
+ <li><b>Gewicht</b>: wie stark das Institut im Durchschnitt zählt (0,5 bis 1,5; ohne Vorgeschichte 0,9).</li>
+</ul>
+<p>Öffnen Sie <span class="ui">Wertung jeder Umfrage für 2019 und 2024</span> für die Zahlen pro Umfrage.</p>
+
+<h2 id="de-einstellungen">11. Einstellungen</h2>
+<div class="scroll"><table>
+ <tr><th>Einstellung</th><th>Bedeutung</th></tr>
+ <tr><td>Quelle der Werte</td><td><b>Gewichteter Durchschnitt</b> (Standard), <b>Letzte Umfrage</b> (fehlende Parteien mit dem Durchschnitt ergänzt), <b>Ergebnis 2024</b> oder <b>Eigenes Szenario</b>: Prozente pro Region selbst eingeben.</td></tr>
+ <tr><td>Stichtag</td><td>Zeigt den Durchschnitt, wie er an diesem Tag war.</td></tr>
+ <tr><td>Halbwertszeit</td><td>Nach wie vielen Tagen eine Umfrage nur noch halb so viel zählt.</td></tr>
+ <tr><td>Instituts-Effekte korrigieren</td><td>Ja/Nein: systematische Abweichung pro Institut herausrechnen.</td></tr>
+ <tr><td>Übertragung auf Wahlkreise</td><td><b>Proportional</b> (eine Partei, die um 10 % wächst, wächst überall um 10 %) oder <b>Einheitlich</b> (überall gleich viele Prozentpunkte).</td></tr>
+ <tr><td>Umfragefehler (pp)</td><td>Zusätzliche Unsicherheit über den Stichprobenfehler hinaus, für eine Partei mit 10 %.</td></tr>
+ <tr><td>Lokales Rauschen</td><td>Wie stark ein Wahlkreis zufällig von der Region abweichen kann.</td></tr>
+ <tr><td>Simulationen</td><td>500, 2000 oder 5000. Mehr ist genauer, aber langsamer.</td></tr>
+ <tr><td>Gewicht pro Institut</td><td>Mit <b>Gewicht nach Genauigkeit</b> folgt das Gewicht aus der Note; ausschalten, um jedes Institut mit einem Schieberegler selbst zu gewichten.</td></tr>
+</table></div>
+<p>Ihre Einstellungen, der gewählte Reiter und Ihre Koalitionen werden gespeichert.</p>
+
+<h2 id="de-app">12. Als App installieren</h2>
+<p>Der Simulator funktioniert als App auf Handy, Tablet und Computer (PWA), auch ohne Internet.</p>
+<ul>
+ <li><b>iPhone/iPad</b>: Seite in Safari öffnen, auf die Teilen-Taste (Quadrat mit Pfeil) tippen und <i>Zum Home-Bildschirm</i> wählen.</li>
+ <li><b>Android</b>: Seite in Chrome öffnen, Menü (⋮) antippen und <i>App installieren</i> oder <i>Zum Startbildschirm hinzufügen</i> wählen.</li>
+ <li><b>Computer</b>: in Chrome oder Edge auf das Installationssymbol rechts in der Adressleiste klicken.</li>
+</ul>
+<p>Updates kommen von selbst: mit Verbindung lädt die App immer die neueste Version. Ohne Netz nutzt sie die zuletzt gespeicherte Version.</p>
+
+<h2 id="de-fragen">13. Tipps und Fragen</h2>
+<ul>
+ <li><b>Warum weicht Brüssel (französische Sprachgruppe) ab?</b> Mit den Zahlen von 2024 ergibt das Modell MR 19 und PTB 16 statt 20 und 15. Alle anderen Parlamente stimmen genau.</li>
+ <li><b>DéFI in Wallonien</b>: wallonische Umfragen messen DéFI selten, die Partei folgt dort „Andere“.</li>
+ <li><b>Europa, französischsprachiges Kollegium</b>: folgt der wallonischen Umfrage; französischsprachige Brüsseler werden nicht getrennt befragt.</li>
+ <li><b>Europa, deutschsprachiges Kollegium</b>: ein Sitz, der an die größte Partei geht.</li>
+ <li><b>Was bedeutet „Chance“?</b> Der Anteil der Simulationen, in denen etwas eintritt, z. B. dass eine Koalition eine Mehrheit erreicht.</li>
+ <li><b>Zurück zum echten Ergebnis?</b> In den Einstellungen <i>Ergebnis 2024</i> wählen.</li>
+</ul>
+</article>
+
+<!-- ===================================================== ENGLISH -->
+<article lang="en" data-lang="en" hidden>
+<div class="top"><div><h1>User guide</h1><p>Belgium Election Simulator · <span class="credit"></span></p></div></div>
+
+<p>The Election Simulator turns opinion polls into seats for every Belgian parliament. You can enter your own polls; the app builds a weighted average in the style of FiveThirtyEight (Nate Silver), carries it through to every constituency and allocates the seats with D'Hondt and the electoral threshold. Thousands of simulations show how certain the outcome is.</p>
+
+<nav class="toc" aria-label="Contents"><b>Contents</b><ol>
+ <li><a href="#en-screen">The screen</a></li>
+ <li><a href="#en-language">Choosing a language</a></li>
+ <li><a href="#en-parliaments">The parliaments</a></li>
+ <li><a href="#en-seats">Seats and hemicycle</a></li>
+ <li><a href="#en-coalition">Building a coalition</a></li>
+ <li><a href="#en-constituency">Seats per constituency</a></li>
+ <li><a href="#en-results">Results 2003–2024</a></li>
+ <li><a href="#en-polls">Entering polls</a></li>
+ <li><a href="#en-average">The average</a></li>
+ <li><a href="#en-pollsters">Accuracy per pollster</a></li>
+ <li><a href="#en-settings">Settings</a></li>
+ <li><a href="#en-app">Installing as an app</a></li>
+ <li><a href="#en-faq">Tips and questions</a></li>
+</ol></nav>
+
+<h2 id="en-screen">1. The screen</h2>
+<ul>
+ <li><b>At the top</b>: the title, the language choice (<span class="ui">NL FR DE EN</span>) and a status line showing the number of simulations and where your polls are stored.</li>
+ <li><b>The tabs</b> below select the parliament. The active tab is underlined in red and shows a flag or emblem.</li>
+ <li><b>Below the tabs</b> there is sometimes a second choice (Chamber or Senate under Federal, the electoral college under Europe) and, on the right, the <span class="ui">Jump to</span> bar: Seats, Coalition, Constituencies, Results, Polls, Pollsters, Settings and Method. This bar stays at the top as you scroll.</li>
+ <li>Use the <b>arrow keys</b> to move between tabs and buttons in a group.</li>
+</ul>
+
+<h2 id="en-language">2. Choosing a language</h2>
+<p>Pick <span class="ui">NL</span>, <span class="ui">FR</span>, <span class="ui">DE</span> or <span class="ui">EN</span> at the top right. The app remembers your choice. On your first visit it follows your device's language.</p>
+<p>The order of the tabs depends on the language, with each community's own parliaments first. In English and Dutch: Federal, Flanders, Brussels, Wallonia, Wallonia-Brussels, German-speaking, Europe. French puts Wallonia first and German the German-speaking Community. Under Europe, the electoral college of your language opens by default.</p>
+<p>This guide is available in the same four languages; choose the language at the top.</p>
+
+<h2 id="en-parliaments">3. The parliaments</h2>
+<div class="scroll"><table>
+ <tr><th>Tab</th><th>What you see</th></tr>
+ <tr><td><b>Federal</b></td><td>Switch between <span class="ui">Chamber</span> (150 seats, 11 constituencies) and <span class="ui">Senate</span> (60 seats). The Senate is not directly elected; the app derives it from the regional elections and the Chamber votes (see below).</td></tr>
+ <tr><td><b>Flanders</b></td><td>Flemish Parliament, 124 seats: 118 in the five provinces and 6 for Dutch-speaking Brussels residents.</td></tr>
+ <tr><td><b>Brussels</b></td><td>Brussels-Capital Region Parliament, 89 seats: 72 in the French-language group and 17 in the Dutch-language group, each allocated separately.</td></tr>
+ <tr><td><b>Wallonia</b></td><td>Walloon Parliament, 75 seats, calculated per province (an approximation of the apparentement system).</td></tr>
+ <tr><td><b>Wallonia-Brussels</b></td><td>Parliament of the Wallonia-Brussels Federation: the 75 Walloon members plus 19 French-speaking Brussels members, allocated with D'Hondt on each party's seats in the French-language group in Brussels.</td></tr>
+ <tr><td><b>German-speaking</b></td><td>Parliament of the German-speaking Community, 25 seats, D'Hondt without a threshold.</td></tr>
+ <tr><td><b>Europe</b></td><td>The 22 Belgian seats, per electoral college: <span class="ui">Dutch-speaking</span> (13), <span class="ui">French-speaking</span> (8), <span class="ui">German-speaking</span> (1) or <span class="ui">Combined</span> (22).</td></tr>
+</table></div>
+<h3>How the Senate is composed</h3>
+<p>The 29 Dutch-speaking community senators are allocated with D'Hondt on the votes for the Flemish Parliament, the 20 French-speaking ones on the votes for the Walloon Parliament plus the French-language group in Brussels. The 10 co-opted senators (6 NL, 4 FR) go to the largest remainders on the Chamber votes. The German-speaking senator goes to the largest party in the German-speaking Community's parliament. With the 2024 results this gives exactly the real Senate. The <span class="ui">Composition</span> section shows the split per group.</p>
+<h3>Linking to one parliament</h3>
+<p>Every tab has its own address, for example <code>#vlaams</code>, <code>#federaal-senaat</code> or <code>#europees-nl</code>. Copy the address bar to send someone straight to that parliament.</p>
+
+<h2 id="en-seats">4. Seats and hemicycle</h2>
+<p>At the top of every tab is the <b>hemicycle</b> with the projected seats per party, the total, the number needed for a majority and the largest party. In the table beside it:</p>
+<ul>
+ <li><b>2024</b> and <b>2019</b>: seats at the previous elections;</li>
+ <li><b>Projection</b>: the median of all simulations;</li>
+ <li><b>80%</b>: the range the party falls in for 8 out of 10 simulations, with the bar and the tick (median);</li>
+ <li><b>Δ</b>: change since 2024.</li>
+</ul>
+<p class="mut">Because of rounding, the medians can add up to one seat more or less than the total.</p>
+
+<h2 id="en-coalition">5. Building a coalition</h2>
+<ol>
+ <li>Go to <span class="ui">Coalition</span> and, under <span class="ui">Choose parties</span> at the bottom, click the parties you want to combine. Click again to remove a party, or click <span class="ui">Clear all</span>.</li>
+ <li>Their seats are coloured in the hemicycle; the rest stays grey. The bar shows the coalition's seats; the line marks the majority.</li>
+ <li>The verdict below says whether the coalition has a majority in the projection, and its <b>chance</b>: the share of simulations in which it wins a majority.</li>
+</ol>
+<p>Each parliament remembers its own coalition.</p>
+<h3>Federal: Chamber and Senate together</h3>
+<p>Under Federal you choose one coalition for both houses. You see two hemicycles and one table per language group (Dutch-speaking and French-speaking), with the total and two-thirds. Three verdicts:</p>
+<ul>
+ <li><b>Government with a majority in the Chamber</b>: more than 75 of the 150 seats;</li>
+ <li><b>Constitutional amendment</b>: two-thirds in both the Chamber and the Senate;</li>
+ <li><b>Special law (state reform)</b>: a majority in each language group and two-thirds overall, in both houses.</li>
+</ul>
+<p>The <span class="ui">Senate</span> switch lets you choose whether the Senate <span class="ui">Follows the new election</span> or <span class="ui">Stays as in 2024</span>, as if only the Chamber were re-elected.</p>
+<h3>Brussels</h3>
+<p>The Brussels government needs a majority in each language group. The hemicycle therefore has a section per language group (French on the left, Dutch on the right), and there is a bar for each language group and for the whole parliament.</p>
+
+<h2 id="en-constituency">6. Seats per constituency</h2>
+<p>The <span class="ui">Constituencies</span> table shows, per constituency and party, the median seats and the expected vote share. Grey cells are below the 5% threshold. For Wallonia these are the provinces, for Brussels the two language groups, for Europe the electoral colleges.</p>
+
+<h2 id="en-results">7. Results 2003–2024</h2>
+<p>Under <span class="ui">Results</span> you see the seats at every election since 2003, with the current projection on top (<span class="ui">Now</span>), followed by a table of votes and seats per election. Pick a year under <span class="ui">Detail</span> to see the figures per constituency (Chamber) or the totals (other parliaments). Parties appear under the names they had at the time.</p>
+
+<h2 id="en-polls">8. Entering polls</h2>
+<p>The app already contains the polls published since 2024 (including Ipsos, iVOX and Dedicated). To add your own poll:</p>
+<ol>
+ <li>Go to <span class="ui">Polls</span>, block <span class="ui">Add a poll</span>.</li>
+ <li>Choose the <b>Region</b>: Flanders, Wallonia, Brussels or German-speaking Community. Polls are always entered per region, not per parliament.</li>
+ <li>Fill in <b>End of fieldwork</b> (date), <b>Pollster</b> (e.g. Ipsos), optionally <b>Commissioned by</b> (e.g. HLN, Le Soir) and the <b>Sample</b> (number of respondents).</li>
+ <li>Enter the percentage for each party. At least two parties; empty boxes are ignored. If the total is not 100, the app rescales it.</li>
+ <li>Click <span class="ui">Save</span>. Everything is recalculated straight away.</li>
+</ol>
+<p><span class="ui">All polls</span> lists every poll for the selected region. <span class="ui">Ignore</span> leaves a poll out of the average (<span class="ui">Include</span> puts it back). Your own polls are marked and can be removed with <span class="ui">Delete</span>.</p>
+<div class="tip">Your own polls are stored in your browser on this device. You will not see them on another device or in another browser. In the version on claude.ai they are saved and shared; the status line at the top tells you which storage is in use.</div>
+<p>When you switch tabs, the region follows (e.g. Wallonia-Brussels → Wallonia), as long as you have not yet typed anything in the form.</p>
+
+<h2 id="en-average">9. The average</h2>
+<p>The chart shows, per region, the average as it stood at each moment (lines) and the individual polls (dots). The <span class="ui">Average now</span> table gives each party's current average, the uncertainty (± 1σ), the 2024 result and the change.</p>
+<p>The average is calculated along the lines of FiveThirtyEight:</p>
+<ul>
+ <li><b>Recency</b>: a poll loses half its weight with every half-life (90 days by default).</li>
+ <li><b>Sample</b>: weight √(sample/1000), at most 2.</li>
+ <li><b>Pollster</b>: the weight from the accuracy grade (0.5 to 1.5).</li>
+ <li><b>House effect</b>: optionally, each pollster's systematic lean relative to the others is removed.</li>
+</ul>
+<p>The shift per region is then applied to the 2024 result in each constituency, and D'Hondt allocates the seats. A Monte Carlo simulation adds polling error and local noise; that produces the 80% ranges and the coalition chances. All the details are under <span class="ui">Method</span>.</p>
+
+<h2 id="en-pollsters">10. Accuracy per pollster</h2>
+<p>Under <span class="ui">Pollsters</span> each pollster gets a grade from A+ to D. Every poll from the last 100 days before the 2019 and 2024 federal elections was compared with the result in its region.</p>
+<ul>
+ <li><b>Mean error</b>: average miss in percentage points.</li>
+ <li><b>Plus-minus</b>: the pollster's error minus that of the other pollsters at the same election, adjusted for sample size and distance to the election. Negative is better.</li>
+ <li><b>Weight</b>: how much the pollster counts in the average (0.5 to 1.5; 0.9 without a track record).</li>
+</ul>
+<p>Open <span class="ui">Score of each poll for 2019 and 2024</span> for the figures per poll.</p>
+
+<h2 id="en-settings">11. Settings</h2>
+<div class="scroll"><table>
+ <tr><th>Setting</th><th>Meaning</th></tr>
+ <tr><td>Source of the figures</td><td><b>Weighted average</b> (default), <b>Latest poll</b> (missing parties filled in from the average), <b>2024 result</b>, or <b>Own scenario</b>: enter your own percentages per region.</td></tr>
+ <tr><td>Reference date</td><td>Shows the average as it was on that day.</td></tr>
+ <tr><td>Half-life</td><td>After how many days a poll counts half as much.</td></tr>
+ <tr><td>Correct house effects</td><td>Yes/no: remove each pollster's systematic lean.</td></tr>
+ <tr><td>Translation to constituencies</td><td><b>Proportional</b> (a party that grows by 10% grows by 10% everywhere) or <b>Uniform</b> (the same number of points everywhere).</td></tr>
+ <tr><td>Polling error (pp)</td><td>Extra uncertainty on top of sampling error, for a party at 10%.</td></tr>
+ <tr><td>Local noise</td><td>How much a constituency can randomly deviate from its region.</td></tr>
+ <tr><td>Simulations</td><td>500, 2000 or 5000. More is more precise but slower.</td></tr>
+ <tr><td>Weight per pollster</td><td>With <b>Weight by accuracy</b> the weight follows from the grade; switch it off to weight each pollster yourself with a slider.</td></tr>
+</table></div>
+<p>Your settings, the selected tab and your coalitions are remembered.</p>
+
+<h2 id="en-app">12. Installing as an app</h2>
+<p>The simulator works as an app on phone, tablet and computer (PWA), even offline.</p>
+<ul>
+ <li><b>iPhone/iPad</b>: open the page in Safari, tap the share button (square with an arrow) and choose <i>Add to Home Screen</i>.</li>
+ <li><b>Android</b>: open the page in Chrome, tap the menu (⋮) and choose <i>Install app</i> or <i>Add to Home screen</i>.</li>
+ <li><b>Computer</b>: in Chrome or Edge, click the install icon at the right of the address bar.</li>
+</ul>
+<p>Updates arrive automatically: when online, the app always fetches the latest version. Without a connection it uses the last saved version.</p>
+
+<h2 id="en-faq">13. Tips and questions</h2>
+<ul>
+ <li><b>Why is Brussels (French-language group) off?</b> With the 2024 figures the model gives MR 19 and PTB 16 instead of 20 and 15. All other parliaments match exactly.</li>
+ <li><b>DéFI in Wallonia</b>: Walloon polls rarely measure DéFI, so the party follows ‘others’ there.</li>
+ <li><b>Europe, French-speaking college</b>: follows the Walloon poll; French-speaking Brussels residents are not polled separately.</li>
+ <li><b>What does ‘chance’ mean?</b> The share of simulations in which something happens, e.g. a coalition winning a majority.</li>
+ <li><b>Back to the real result?</b> Choose <i>2024 result</i> in Settings.</li>
+</ul>
+</article>
+
+</main>
+<footer><div class="wrap"><span class="credit"></span> · <a href="index.html" class="backlink">Verkiezingssimulator</a></div></footer>
+<script src="i18n.js"></script>
+<script>
+(function(){
+  'use strict';
+  var I=window.ElecI18n||{}, LANGS=['nl','fr','de','en'];
+  var BACK={nl:'← Verkiezingssimulator',fr:'← Simulateur électoral',de:'← Wahlsimulator',en:'← Election Simulator'};
+  var TITLE={nl:'Handleiding',fr:"Mode d'emploi",de:'Anleitung',en:'User guide'};
+  // taal: #fr in het adres, anders de taal van de app, anders die van het toestel
+  function pick(){
+    var h=location.hash.slice(1,3).toLowerCase(); if(LANGS.indexOf(h)>=0) return h;
+    try{ var s=JSON.parse(localStorage.getItem('bevsim-v1')||'{}'); if(LANGS.indexOf(s.lang)>=0) return s.lang; }catch(e){}
+    var n=(navigator.language||'nl').slice(0,2).toLowerCase(); return LANGS.indexOf(n)>=0?n:'nl';
+  }
+  function show(l){
+    document.documentElement.lang=l;
+    document.title=TITLE[l]+' · '+((I.LANGS&&I.LANGS[l]&&I.LANGS[l].title)||'Verkiezingssimulator');
+    document.querySelectorAll('article[data-lang]').forEach(function(a){ a.hidden=a.dataset.lang!==l; });
+    document.querySelectorAll('#langSw button').forEach(function(b){ var on=b.dataset.lang===l; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+    document.getElementById('back').textContent=BACK[l];
+    var c=I.createdBy?I.createdBy(l):''; document.querySelectorAll('.credit').forEach(function(e){ e.textContent=c; });
+  }
+  var cur=pick(); show(cur);
+  // ankers als #fr-sondages openen de juiste taal en springen naar de sectie
+  var h=location.hash.slice(1); if(h.length>3&&document.getElementById(h)) document.getElementById(h).scrollIntoView();
+  document.getElementById('langSw').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return; cur=b.dataset.lang; show(cur);
+    history.replaceState(null,'','#'+cur); window.scrollTo(0,0);
+    // de app volgt dezelfde taal
+    try{ var s=JSON.parse(localStorage.getItem('bevsim-v1')||'{}'); s.lang=cur; localStorage.setItem('bevsim-v1',JSON.stringify(s)); }catch(e){}
+  });
+  window.addEventListener('hashchange',function(){ var l=location.hash.slice(1,3).toLowerCase(); if(LANGS.indexOf(l)>=0&&l!==cur){ cur=l; show(l); } });
+})();
+</script>
+</body>
+</html>
