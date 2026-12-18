@@ -57,6 +57,7 @@ header{border-bottom:2px solid var(--ink)}
 td.d{font-weight:700}.up{color:#0a8a3a}.dn{color:var(--red)}
 </style>
 <main class="wrap">
+<div class="chips" id="fedSw" style="padding-top:18px"></div>
 <section class="hero">
  <div><svg id="hemi" viewBox="0 0 400 215" role="img" aria-label="Halfrond"></svg>
   <p class="mut small" id="hemiNote"></p></div>
@@ -69,6 +70,12 @@ td.d{font-weight:700}.up{color:#0a8a3a}.dn{color:var(--red)}
 .chip.on{border-color:var(--ink);background:var(--soft);color:var(--ink)}
 .coal{display:flex;flex-wrap:wrap;gap:20px 36px;margin-top:16px}
 </style>
+<section id="senSec">
+ <h2>Hoe de Senaat wordt samengesteld</h2>
+ <p class="mut small" id="senNote"></p>
+ <div class="scroll"><table id="senTbl"></table></div>
+</section>
+
 <section id="coalSec">
  <h2>Coalitie bouwen</h2>
  <p class="mut">Tik partijen aan. De kans op een meerderheid komt uit alle simulaties samen.</p>
@@ -76,7 +83,7 @@ td.d{font-weight:700}.up{color:#0a8a3a}.dn{color:var(--red)}
  <div class="coal" id="coal"></div>
 </section>
 
-<section>
+<section id="distSec">
  <h2>Zetels per kieskring</h2>
  <p class="mut small" id="distNote"></p>
  <div class="scroll"><table id="distTbl"></table></div>
@@ -190,7 +197,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const PN=p=>M.PARTIES[p]?.n||p, PC=p=>M.PARTIES[p]?.c||'#999';
 const LS='bevsim-v1';
-let st={parl:'KAMER',reg:'VL',mode:'avg',date:today,half:90,house:true,swing:'ratio',sys:1.5,loc:0.06,n:2000,rating:{},excl:[],coal:{},man:{}};
+let st={parl:'KAMER',fed:'kamer',reg:'VL',mode:'avg',date:today,half:90,house:true,swing:'ratio',sys:1.5,loc:0.06,n:2000,rating:{},excl:[],coal:{},man:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 const hot=window.claude?.hot;
 let own=[], db=null, dbState='laden', res=null, busy=0;
@@ -242,7 +249,12 @@ function seats24(parl,p){ const P=M.PARLS[parl]; let s=0; for(const k in M.SEATS
 
 function render(){
   const P=M.PARLS[st.parl], S=stats(st.parl);
-  $('tabs').innerHTML=Object.keys(M.PARLS).map(k=>`<button class="${k===st.parl?'on':''}" data-p="${k}">${esc(M.PARLS[k].short)}</button>`).join('');
+  $('tabs').innerHTML=Object.keys(M.PARLS).map(k=>`<button class="${k===st.parl?'on':''}" data-p="${k}">${esc(k==='KAMER'?'Federaal':M.PARLS[k].short)}</button>`).join('');
+  const fed=st.parl==='KAMER';
+  $('fedSw').hidden=!fed;
+  $('fedSw').innerHTML=[['kamer','Kamer'],['senaat','Senaat']].map(([k,l])=>`<button class="chip ${(st.fed||'kamer')===k?'on':''}" data-fed="${k}">${l}</button>`).join('');
+  $('senSec').hidden=!isSen(); $('distSec').hidden=isSen(); $('histSec').hidden=isSen();
+  if(isSen()){ renderSenate(); renderPolls(); renderSettings(); return; }
   // lead
   const top=S.slice(0,3).map(s=>`${pnameParl(st.parl,s.p)} ${s.med}`).join(', ');
   $('lead').textContent=`${P.n}: ${top}`;
@@ -290,7 +302,7 @@ function renderHist(S,P){
 }
 function maxS(S){ return Math.max(...S.map(s=>s.hi),1); }
 
-function drawHemi(S,P){
+function drawHemi(S,P,el='hemi'){
   const N=P.seats, rows=N<=30?3:N<=80?5:N<=130?7:8, r0=0.42, rad=[...Array(rows)].map((_,i)=>r0+(1-r0)*i/(rows-1));
   const tot=rad.reduce((a,b)=>a+b,0); let cnt=rad.map(r=>Math.round(N*r/tot)); let diff=N-cnt.reduce((a,b)=>a+b,0); cnt[rows-1]+=diff;
   const pts=[]; rad.forEach((r,i)=>{ const n=cnt[i]; for(let j=0;j<n;j++){ const a=Math.PI*(1-(n===1?.5:j/(n-1))); pts.push({a,x:200+185*r*Math.cos(a),y:200-185*r*Math.sin(a)}); }});
@@ -299,15 +311,19 @@ function drawHemi(S,P){
   meds.forEach(s=>{ for(let i=0;i<s.med&&k<N;i++,k++) col.push(PC(s.p)); });
   while(col.length<N) col.push('var(--line)');
   const sz=N>100?4.6:N>60?6.2:N>20?8:12;
-  $('hemi').innerHTML=pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${sz}" fill="${col[i]}"/>`).join('')+(P.maj?`<line x1="200" y1="8" x2="200" y2="210" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="3 3"/>`:'');
+  $(el).innerHTML=pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${sz}" fill="${col[i]}"/>`).join('')+(P.maj?`<line x1="200" y1="8" x2="200" y2="210" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="3 3"/>`:'');
 }
 
 function renderCoal(S,P){
   $('coalSec').hidden=!P.maj;
   if(!P.maj) return;
-  const sel=st.coal[st.parl]||[];
-  $('chips').innerHTML=S.map(s=>`<button class="chip ${sel.includes(s.p)?'on':''}" data-c="${s.p}"><span class="sw" style="background:${PC(s.p)}"></span>${esc(pnameParl(st.parl,s.p))} <span class="mut">${s.med}</span></button>`).join('');
+  const sen=isSen(), ck=sen?'SENAAT':st.parl, sel=st.coal[ck]||[];
+  $('chips').innerHTML=S.map(s=>`<button class="chip ${sel.includes(s.p)?'on':''}" data-c="${s.p}"><span class="sw" style="background:${PC(s.p)}"></span>${esc(sen?PN(s.p):pnameParl(st.parl,s.p))} <span class="mut">${s.med}</span></button>`).join('');
   if(!sel.length){ $('coal').innerHTML='<p class="mut">Nog geen partijen gekozen.</p>'; return; }
+  if(sen){ const sums=res.sims.map(s=>sel.reduce((a,p)=>a+(s.SENAAT.totals[p]||0),0)), s24=sel.reduce((a,p)=>a+(M.SEATS2024.SENAAT[p]||0),0);
+    const kg=res.sims.map(s=>{ const ps=new Set(sel); if(ps.has('PVDA')) ps.add('PTB'); return [...ps].reduce((a,p)=>a+(s.KAMER.totals[p]||0),0); });
+    $('coal').innerHTML=big2(M.quant(sums,.5)+' / 60','zetels (mediaan) · 2024: '+s24)+big2(pct(sums.filter(x=>x>=31).length/sums.length),'kans op 31 of meer')+big2(M.quant(kg,.5)+' / 150','Kamer · kans op 76 of meer '+pct(kg.filter(x=>x>=76).length/kg.length));
+    return; }
   const sums=res.sims.map(s=>sel.reduce((a,p)=>a+(s[st.parl].totals[p]||0),0));
   const med=M.quant(sums,.5), pr=sums.filter(x=>x>=P.maj).length/sums.length;
   let extra='';
@@ -315,10 +331,45 @@ function renderCoal(S,P){
     const all=res.sims.filter(s=>P.districts.every((d,i)=>sel.reduce((a,p)=>a+(s[st.parl].districts[i].seats[p]||0),0)>=d.maj)).length/res.sims.length; extra+=big2(pct(all),'meerderheid in beide taalgroepen'); }
   if(st.parl==='KAMER'){ const idx=P.districts.map((d,i)=>d.reg==='VL'?i:-1).filter(i=>i>=0), nl=idx.reduce((a,i)=>a+P.districts[i].seats,0);
     const g=res.sims.map(s=>idx.reduce((a,i)=>a+sel.reduce((b,p)=>b+(s.KAMER.districts[i].seats[p==='PTB'?'PVDA':p]||0),0),0));
-    extra+=big2(M.quant(g,.5)+' / '+nl,'Vlaamse kieskringen · kans meerderheid '+pct(g.filter(x=>x>=Math.floor(nl/2)+1).length/g.length)); }
+    extra+=big2(M.quant(g,.5)+' / '+nl,'Vlaamse kieskringen · kans meerderheid '+pct(g.filter(x=>x>=Math.floor(nl/2)+1).length/g.length));
+    const sg=senCoal(sel); extra+=big2(M.quant(sg,.5)+' / '+M.SENATE.seats,'Senaat · kans op '+M.SENATE.maj+' of meer '+pct(sg.filter(x=>x>=M.SENATE.maj).length/sg.length)); }
   const s24=sel.reduce((a,p)=>a+seats24(st.parl,p),0);
   $('coal').innerHTML=big2(med+' / '+P.seats,'zetels (mediaan) · 2024: '+s24)+big2(pct(pr),'kans op '+P.maj+' of meer')+extra;
 }
+// ---------- Senaat (enkel op het tabblad Kamer) ----------
+function senStats(){
+  const SN=M.SEATS2024.SENAAT, keys=new Set(Object.keys(SN));
+  res.sims.forEach(s=>Object.keys(s.SENAAT.totals).forEach(k=>keys.add(k)));
+  const b=res.base.SENAAT.parts, sum=(o,p)=>(o[p]||0);
+  return [...keys].map(p=>{ const a=res.sims.map(s=>s.SENAAT.totals[p]||0);
+    return {p,med:M.quant(a,.5),lo:M.quant(a,.1),hi:M.quant(a,.9),mean:a.reduce((x,y)=>x+y,0)/a.length,prev:SN[p]||0,
+      ds:sum(b.dsNl,p)+sum(b.dsFr,p)+sum(b.dsDg,p), co:sum(b.coNl,p)+sum(b.coFr,p)}; })
+    .filter(o=>o.hi>0||o.prev>0).sort((a,b)=>b.mean-a.mean||b.prev-a.prev);
+}
+const isSen=()=>st.parl==='KAMER'&&st.fed==='senaat';
+const SEN_P={n:'Senaat',seats:60,maj:31};
+function senTable(S){
+  const mx=maxS(S);
+  return `<tr><th>Partij</th><th>2024</th><th>Projectie</th><th>80%</th><th style="width:30%"></th><th>Δ</th></tr>`+
+   S.map(s=>{const d=s.med-s.prev; return `<tr><td><span class="sw" style="background:${PC(s.p)}"></span>${esc(PN(s.p))}</td><td>${s.prev}</td><td class="d">${s.med}</td><td class="mut">${s.lo}–${s.hi}</td><td><div class="bar"><i style="left:${s.lo/mx*100}%;width:${(s.hi-s.lo)/mx*100}%;background:${PC(s.p)}"></i><u style="left:${s.med/mx*100}%;background:${PC(s.p)}"></u></div></td><td class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d}</td></tr>`}).join('');
+}
+function renderSenate(){
+  const S=senStats(), big=S[0];
+  $('lead').textContent='Senaat: '+S.slice(0,3).map(s=>PN(s.p)+' '+s.med).join(', ');
+  $('bigs').innerHTML=[[60,'zetels'],[31,'nodig voor meerderheid'],big?[big.med,'grootste: '+PN(big.p)]:null].filter(Boolean).map(([v,l])=>`<div class="big"><b>${v}</b><span>${esc(l)}</span></div>`).join('');
+  $('seatTbl').innerHTML=senTable(S);
+  drawHemi(S,SEN_P);
+  $('hemiNote').textContent='Mediaan per partij; het totaal kan door afronding licht afwijken van 60.';
+  renderCoal(S,SEN_P);
+  // samenstelling per onderdeel (centrale projectie)
+  const b=res.base.SENAAT.parts, cols=[['dsNl','Deelstaat NL',29],['dsFr','Deelstaat FR',20],['dsDg','Duitstalig',1],['coNl','Gecoöpt. NL',6],['coFr','Gecoöpt. FR',4]];
+  const ps=S.map(s=>s.p);
+  $('senTbl').innerHTML=`<tr><th>Partij</th>${cols.map(c=>`<th>${c[1]} <span class="mut">(${c[2]})</span></th>`).join('')}<th>Totaal</th></tr>`+
+    ps.map(p=>{ const v=cols.map(c=>b[c[0]][p]||0); return `<tr><td><span class="sw" style="background:${PC(p)}"></span>${esc(PN(p))}</td>${v.map(x=>`<td class="${x?'':'mut'}">${x||'–'}</td>`).join('')}<td class="d">${v.reduce((a,c)=>a+c,0)}</td></tr>`; }).join('');
+  $('senNote').textContent='De Senaat wordt niet rechtstreeks verkozen. De 29 Nederlandstalige deelstaatsenatoren worden met D\'Hondt verdeeld op de stemmen voor het Vlaams Parlement, de 20 Franstalige op de stemmen voor het Waals Parlement plus de Franse taalgroep van het Brussels Parlement. Een partij moet daarvoor minstens 1 zetel en 5% halen in dat parlement (Franstalig: in beide). De 10 gecoöpteerden (6 NL, 4 FR) worden met de grootste overschotten verdeeld op de Kamerstemmen per taalgroep. De Duitstalige senator wordt door het DG-parlement gekozen; het model geeft die aan de grootste partij daar (2024: ProDG). Met de uitslag van 2024 geeft het model exact de echte verdeling. Deze tabel toont de centrale projectie, zonder onzekerheid.';
+}
+function senCoal(sel){ const ps=new Set(sel); if(ps.has('PTB')) ps.add('PVDA'); return res.sims.map(s=>[...ps].reduce((a,p)=>a+(s.SENAAT.totals[p]||0),0)); }
+
 const big2=(v,l)=>`<div class="big"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
 const pct=x=>x>=.995?'>99%':x<=.005?'<1%':Math.round(x*100)+'%';
 
@@ -382,7 +433,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.p){ st.parl=b.dataset.p; save(); render(); }
   else if(b.dataset.r){ st.reg=b.dataset.r; save(); renderPolls(); }
-  else if(b.dataset.c){ const s=st.coal[st.parl]||[]; st.coal[st.parl]=s.includes(b.dataset.c)?s.filter(x=>x!==b.dataset.c):[...s,b.dataset.c]; save(); renderCoal(stats(st.parl),M.PARLS[st.parl]); }
+  else if(b.dataset.fed){ st.fed=b.dataset.fed; save(); render(); }
+  else if(b.dataset.c){ const ck=isSen()?'SENAAT':st.parl, s=st.coal[ck]||[]; st.coal[ck]=s.includes(b.dataset.c)?s.filter(x=>x!==b.dataset.c):[...s,b.dataset.c]; save(); if(isSen()) renderCoal(senStats(),SEN_P); else renderCoal(stats(st.parl),M.PARLS[st.parl]); }
   else if(b.dataset.ex){ const id=b.dataset.ex; st.excl=st.excl.includes(id)?st.excl.filter(x=>x!==id):[...st.excl,id]; save(); run(); }
   else if(b.dataset.del){ delPoll(b.dataset.del); }
   else if(b.dataset.hy){ st.hy=b.dataset.hy; save(); renderHist(stats(st.parl),M.PARLS[st.parl]); }

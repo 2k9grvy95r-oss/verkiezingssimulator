@@ -90,6 +90,7 @@ const SEATS2024 = {
   WLP:{MR:26,PS:19,LE:17,PTB:8,ECOLO:5},
   BRP:{MR:20,PS:16,PTB:15,LE:8,ECOLO:7,DEFI:6,GROEN:4,TFA:3,NVA:2,ANDERS:2,VB:2,VOORUIT:2,PVDA:1,CDV:1},
   DGP:{PRODG:8,CSP:5,VIVANT:4,SPDG:3,PFF:3,ECOLODG:2},
+  SENAAT:{NVA:10,VB:8,MR:8,PS:6,VOORUIT:5,CDV:5,LE:5,PTB:4,ANDERS:3,PVDA:2,GROEN:2,ECOLO:1,PRODG:1},
   EU:{VB:3,NVA:3,CDV:2,VOORUIT:2,GROEN:1,ANDERS:1,PVDA:1,MR:3,PS:2,PTB:1,LE:1,ECOLO:1,CSP:1}
 };
 
@@ -234,7 +235,54 @@ function project(S, opts={}){
     });
     out[k]={districts:ds,totals:tot};
   }
+  out.SENAAT=senate(out);
   return out;
+}
+
+// ---------- Senaat ----------
+// 50 deelstaatsenatoren + 10 gecoöpteerden (Kieswetboek art. 210-212bis, regels 2014/2024).
+// - 29 Nederlandstalig: D'Hondt op de stemmen voor het Vlaams Parlement (incl. Brussel).
+// - 20 Franstalig: D'Hondt op de stemmen voor het Waals Parlement + Franse taalgroep Brussels Parlement.
+// - 1 Duitstalig: verkozen door het DG-parlement (model: grootste partij daar).
+// - 6 + 4 gecoöpteerden: grootste overschotten op de Kamerstemmen per taalgroep.
+// Voorwaarde: minstens 1 zetel en 5% in het Vlaams Parlement (NL), of in zowel het Waals Parlement
+// als de Franse taalgroep van het Brussels Parlement (FR).
+const SENATE = {seats:60, maj:31, nl:29, fr:20, coNl:6, coFr:4};
+function distVotes(parl, proj, filter){
+  const v={}; PARLS[parl].districts.forEach((d,i)=>{ if(filter&&!filter(d)) return;
+    const tot=Object.values(d.v).reduce((a,b)=>a+b,0), sh=proj[parl].districts[i].shares;
+    for(const p in sh) if(p!=='OTH') v[p]=(v[p]||0)+sh[p]/100*tot; });
+  return v;
+}
+function pctOf(v){ const t=Object.values(v).reduce((a,b)=>a+b,0)||1, o={}; for(const p in v) o[p]=v[p]/t*100; return o; }
+function largestRemainder(v, seats){
+  const t=Object.values(v).reduce((a,b)=>a+b,0); const res={}; if(!t) return res;
+  const q=Object.keys(v).map(p=>({p,x:v[p]*seats/t})); let left=seats;
+  q.forEach(o=>{ res[o.p]=Math.floor(o.x); left-=res[o.p]; });
+  q.sort((a,b)=>(b.x-Math.floor(b.x))-(a.x-Math.floor(a.x))).slice(0,left).forEach(o=>res[o.p]++);
+  return res;
+}
+function senate(proj){
+  const pick=(v,ok)=>{ const o={}; for(const p in v) if(ok(p)) o[p]=v[p]; return o; };
+  // Nederlandstalig
+  const vlp=distVotes('VLP',proj), vlpPct=pctOf(vlp), vlpSeats=proj.VLP.totals;
+  const okNl=p=>PARTIES[p]?.lang==='nl' && (vlpSeats[p]||0)>=1 && vlpPct[p]>=5;
+  // Franstalig
+  const wlp=distVotes('WLP',proj), bfr=distVotes('BRP',proj,d=>d.id==='FR');
+  const wPct=pctOf(wlp), bPct=pctOf(bfr), bIdx=PARLS.BRP.districts.findIndex(d=>d.id==='FR');
+  const bSeats=proj.BRP.districts[bIdx].seats, wSeats=proj.WLP.totals;
+  const okFr=p=>PARTIES[p]?.lang==='fr' && (wSeats[p]||0)>=1 && (bSeats[p]||0)>=1 && wPct[p]>=5 && bPct[p]>=5;
+  const frVotes={}; for(const p in wlp) frVotes[p]=(frVotes[p]||0)+wlp[p]; for(const p in bfr) frVotes[p]=(frVotes[p]||0)+bfr[p];
+  const dsNl=dhondt(pick(vlp,okNl),SENATE.nl,0), dsFr=dhondt(pick(frVotes,okFr),SENATE.fr,0);
+  // Duitstalig: grootste partij in het DG-parlement
+  const dg=proj.DGP.totals, dgTop=Object.keys(dg).sort((a,b)=>dg[b]-dg[a])[0];
+  const dsDg=dgTop?{[dgTop]:1}:{};
+  // gecoöpteerden op Kamerstemmen
+  const kNl=distVotes('KAMER',proj,d=>d.reg==='VL'||d.reg==='BXL'), kFr=distVotes('KAMER',proj,d=>d.reg==='WL'||d.reg==='BXL');
+  const coNl=largestRemainder(pick(kNl,okNl),SENATE.coNl), coFr=largestRemainder(pick(kFr,okFr),SENATE.coFr);
+  const tot={}, add=o=>{ for(const p in o) if(o[p]) tot[p]=(tot[p]||0)+o[p]; };
+  [dsNl,dsFr,dsDg,coNl,coFr].forEach(add);
+  return {totals:tot, parts:{dsNl,dsFr,dsDg,coNl,coFr}};
 }
 
 function randn(rng){ let u=0,v=0; while(!u)u=rng(); while(!v)v=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
@@ -259,5 +307,5 @@ function uncertainty(shares, nEff, sys){
 }
 function quant(arr,q){ const a=[...arr].sort((x,y)=>x-y); return a[Math.min(a.length-1,Math.max(0,Math.round(q*(a.length-1))))]; }
 
-root.ElecModel = {PARTIES,ORDER,REGIONS,PARLS,SEATS2024,REF,REF_LABEL,BUILTIN_POLLS,aggregate,swingDistrict,dhondt,project,simulate,uncertainty,quant,dnum,shares,normPoll};
+root.ElecModel = {SENATE,senate,PARTIES,ORDER,REGIONS,PARLS,SEATS2024,REF,REF_LABEL,BUILTIN_POLLS,aggregate,swingDistrict,dhondt,project,simulate,uncertainty,quant,dnum,shares,normPoll};
 })(typeof window!=='undefined'?window:globalThis);

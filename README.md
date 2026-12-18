@@ -1,13 +1,14 @@
 # Verkiezingssimulator België
 
 Peilinggemiddelde → zetels per kieskring, voor alle Belgische parlementen:
-Kamer, Vlaams, Waals, Brussels (per taalgroep), Duitstalig en Europees Parlement.
+Kamer en Senaat (tabblad Federaal), Vlaams, Waals, Brussels (per taalgroep), Duitstalig en Europees Parlement.
 
 ## Functies
 - Peilingen invoeren per regio (Vlaanderen, Wallonië, Brussel, Duitstalige Gemeenschap)
 - Gewogen gemiddelde in 538-stijl: halfwaardetijd, steekproefgewicht, gewicht per peiler, correctie voor huiseffecten
 - Swing van regio naar kieskring (proportioneel of uniform), D'Hondt met 5%-kiesdrempel
 - Monte-Carlosimulatie met 80%-intervallen en coalitiekansen
+- Senaat: 50 deelstaatsenatoren (D'Hondt op Vlaams Parlement, resp. Waals + Brussels FR) en 10 gecoöpteerden (grootste overschotten op de Kamerstemmen); de Duitstalige senator gaat naar de grootste partij in het DG-parlement. Geeft met de uitslag van 2024 exact de echte verdeling.
 - Uitslagen 2003–2024: Kamer per kieskring, de andere parlementen als totalen
 
 ## Bestanden
