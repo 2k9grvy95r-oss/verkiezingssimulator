@@ -331,10 +331,11 @@ function drawHemi(S,P,el='hemi'){
 function renderCoal(S,P){
   $('coalSec').hidden=!P.maj;
   if(!P.maj) return;
-  const fed=st.parl==='KAMER';
+  const fed=st.parl==='KAMER', br=st.parl==='BRP';
   $('coalSec').querySelector('h2').textContent=fed?'Coalitie bouwen: Kamer en Senaat':'Coalitie bouwen';
-  ['fedCoal','fcOpt','fcVerdict','fcNote'].forEach(id=>$(id).hidden=!fed); $('coal').hidden=fed;
+  ['fedCoal','fcVerdict','fcNote'].forEach(id=>$(id).hidden=!(fed||br)); $('fcOpt').hidden=!fed; $('coal').hidden=fed||br;
   if(fed){ renderFedCoal(); return; }
+  if(br){ renderBrCoal(S); return; }
   const ck=st.parl, sel=st.coal[ck]||[];
   $('coalLead').textContent='Duid onderaan partijen aan. De kans op een meerderheid komt uit alle simulaties samen.';
   $('chips').innerHTML=S.map(s=>`<button class="chip ${sel.includes(s.p)?'on':''}" data-c="${s.p}"><span class="sw" style="background:${PC(s.p)}"></span>${esc(pnameParl(st.parl,s.p))} <span class="mut">${s.med}</span></button>`).join('');
@@ -375,7 +376,35 @@ function drawFedHemi(el,G,order,ps){
   const svg=pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${sz}" fill="${col[i]||'var(--line)'}"/>`).join('');
   $(el).innerHTML=svg;
 }
-function fcTable(r,probs){
+// variant met stippellijn tussen de taalgroepen (Brussels Parlement): coalitie aan de kant van het midden
+function drawSplitHemi(el,G,order,ps,labels){
+  const N=order.reduce((a,g)=>a+sumO(G[g]),0), rows=N<=80?5:8, r0=0.42, rad=[...Array(rows)].map((_,i)=>r0+(1-r0)*i/(rows-1));
+  const tot=rad.reduce((a,b)=>a+b,0), cnt=rad.map(r=>Math.round(N*r/tot)); cnt[rows-1]+=N-cnt.reduce((a,b)=>a+b,0);
+  const pts=[]; rad.forEach((r,i)=>{ const n=cnt[i]; for(let j=0;j<n;j++){ const a=Math.PI*(1-(n===1?.5:j/(n-1))); pts.push({a,x:200+185*r*Math.cos(a),y:200-185*r*Math.sin(a)}); }});
+  pts.sort((p,q)=>q.a-p.a||p.y-q.y);
+  const col=[], bounds=[];
+  order.forEach((g,gi)=>{ const on=[], grey=[];
+    Object.keys(G[g]).sort((a,b)=>M.ORDER.indexOf(a)-M.ORDER.indexOf(b)).forEach(p=>{ for(let i=0;i<G[g][p];i++) (ps.has(p)?on.push(PC(p)):grey.push('var(--line)')); });
+    if(gi>0) bounds.push(col.length); col.push(...(gi===0?[...grey,...on]:[...on,...grey])); });
+  let svg=pts.map((p,i)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6.2" fill="${col[i]||'var(--line)'}"/>`).join('');
+  bounds.forEach(k=>{ const a=(pts[k-1].a+pts[k].a)/2, c=Math.cos(a), s2=Math.sin(a);
+    svg+=`<line x1="${(200+185*(r0-.08)*c).toFixed(1)}" y1="${(200-185*(r0-.08)*s2).toFixed(1)}" x2="${(200+192*c).toFixed(1)}" y2="${(200-192*s2).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/>`; });
+  svg+=labels.map(([t,x])=>`<text x="${x}" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">${t}</text>`).join('');
+  $(el).innerHTML=svg;
+}
+function renderBrCoal(S){
+  const sel=st.coal.BRP||[], ps=new Set(sel), P=M.PARLS.BRP;
+  $('coalLead').textContent='Duid onderaan partijen aan. Hun zetels kleuren in het halfrond; grijs is de rest. De stippellijn scheidt de Franse en de Nederlandse taalgroep.';
+  $('chips').innerHTML=S.map(s=>`<button class="chip ${sel.includes(s.p)?'on':''}" data-c="${s.p}"><span class="sw" style="background:${PC(s.p)}"></span>${esc(PN(s.p))} <span class="mut">${s.med}</span></button>`).join('')+(sel.length?'<button class="chip" data-cclear="1">Wissen</button>':'');
+  const byG=pr=>{ const o={}; P.districts.forEach((d,i)=>{ const g=d.id==='FR'?'fr':'nl'; o[g]={}; for(const p in pr.districts[i].seats) if(pr.districts[i].seats[p]) o[g][p]=pr.districts[i].seats[p]; }); return o; };
+  const r=evalG(byG(res.base.BRP),ps), sims=res.sims.map(s=>evalG(byG(s.BRP),ps)), pr=probsOf(sims);
+  $('fedCoal').innerHTML=`<div><h3>Brussels Parlement <span class="mut small">${r.tot} zetels · ${r.fr.n} FR, ${r.nl.n} NL</span></h3><svg id="fcB" viewBox="0 0 400 216" role="img" aria-label="Halfrond Brussels Parlement met coalitie"></svg></div><div>${fcTable(r,pr,false)}</div>`;
+  drawSplitHemi('fcB',byG(res.base.BRP),['fr','nl'],ps,[['FR',60],['NL',340]]);
+  const both=sims.filter(x=>x.gMaj).length/sims.length;
+  $('fcVerdict').innerHTML=sel.length?`<div class="verd"><div class="${r.gMaj?'ok':''}"><span class="mut small">Meerderheid in beide taalgroepen</span><b class="${r.gMaj?'up':'dn'}">${r.gMaj?'Ja':'Nee'}</b><span class="small">FR ${r.fr.c}/${Math.floor(r.fr.n/2)+1}, NL ${r.nl.c}/${Math.floor(r.nl.n/2)+1} · kans ${pct(both)}</span></div><div class="${r.maj?'ok':''}"><span class="mut small">Meerderheid in het hele parlement</span><b class="${r.maj?'up':'dn'}">${r.maj?'Ja':'Nee'}</b><span class="small">${r.totC} van ${r.tot} · kans ${pct(pr.maj)}</span></div></div>`:'<p class="mut">Nog geen partijen gekozen.</p>';
+  $('fcNote').textContent='Halfrond en zetelaantallen: centrale projectie. Kansen: aandeel van de simulaties. De Brusselse regering heeft een meerderheid nodig in elke taalgroep.';
+}
+function fcTable(r,probs,two=true){
   const yn=b=>`<td class="${b?'yes':'no'}">${b?'Ja':'Nee'}</td>`, kp=k=>probs?`<td class="mut">kans ${pct(probs[k])}</td>`:'<td class="mut">vast</td>';
   const half=n=>Math.floor(n/2)+1, third=n=>Math.ceil(n*2/3);
   const row=(l,c,n,need,b,k,cls='')=>`<tr class="${cls}"><td>${l}</td><td><b>${c}</b> / ${n}</td><td class="mut">nodig ${need}</td>${yn(b)}${kp(k)}</tr>`;
@@ -383,9 +412,9 @@ function fcTable(r,probs){
     row('Totaal',r.totC,r.tot,half(r.tot),r.maj,'maj')+
     row(GL.nl,r.nl.c,r.nl.n,half(r.nl.n),r.nl.c>=half(r.nl.n),'nlM')+
     row(GL.fr,r.fr.c,r.fr.n,half(r.fr.n),r.fr.c>=half(r.fr.n),'frM')+
-    row('Tweederde totaal',r.totC,r.tot,third(r.tot),r.two,'two','sep')+
+    (two?row('Tweederde totaal',r.totC,r.tot,third(r.tot),r.two,'two','sep')+
     row('Tweederde '+GL.nl.toLowerCase(),r.nl.c,r.nl.n,third(r.nl.n),r.nl.c*3>=r.nl.n*2,'nl2')+
-    row('Tweederde '+GL.fr.toLowerCase(),r.fr.c,r.fr.n,third(r.fr.n),r.fr.c*3>=r.fr.n*2,'fr2')+
+    row('Tweederde '+GL.fr.toLowerCase(),r.fr.c,r.fr.n,third(r.fr.n),r.fr.c*3>=r.fr.n*2,'fr2'):'')+
     (r.dg?`<tr><td>${GL.dg}</td><td><b>${r.dg.c}</b> / ${r.dg.n}</td><td></td><td></td><td></td></tr>`:'')+`</table>`;
 }
 function probsOf(list){ const n=list.length||1, k=['maj','nlM','frM','two','nl2','fr2'], o={}; k.forEach(x=>o[x]=0);
