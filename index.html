@@ -75,6 +75,11 @@ td.d{font-weight:700}.up{color:#0a8a3a}.dn{color:var(--red)}
 .fc h3{margin:0 0 6px}.fc svg{width:100%;height:auto;display:block}
 .fct td{padding:6px 5px;font-size:15px}.fct tr.sep td{border-top:3px solid var(--ink);padding-top:10px}
 .fct .yes{color:#0a8a3a;font-weight:800}.fct .no{color:var(--red);font-weight:800}
+.fct td:first-child,.fct th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}
+.fcs{scroll-snap-type:x proximity}
+@media(max-width:600px){.fct td:first-child{white-space:normal;min-width:120px;max-width:150px}.fct td{font-size:14px}
+ .fcs::after{content:'← veeg voor kans →';display:block;font-size:12px;color:var(--mut);text-align:right;padding-top:4px}
+ .gbh{font-size:14px}}
 .verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:22px}
 .verd div{border:2px solid var(--line);padding:12px 14px}.verd div.ok{border-color:#0a8a3a}
 .verd b{display:block;font-size:20px;font-stretch:110%}
@@ -466,14 +471,14 @@ function fcTable(r,probs,two=true){
   const yn=b=>`<td class="${b?'yes':'no'}">${b?'Ja':'Nee'}</td>`, kp=k=>probs?`<td class="mut">kans ${pct(probs[k])}</td>`:'<td class="mut">vast</td>';
   const half=n=>Math.floor(n/2)+1, third=n=>Math.ceil(n*2/3);
   const row=(l,c,n,need,b,k,cls='')=>`<tr class="${cls}"><td>${l}</td><td><b>${c}</b> / ${n}</td><td class="mut">nodig ${need}</td>${yn(b)}${kp(k)}</tr>`;
-  return `<table class="fct"><tr><th>Meerderheid</th><th>Coalitie</th><th></th><th></th><th></th></tr>`+
+  return `<div class="scroll fcs"><table class="fct"><tr><th>Meerderheid</th><th>Coalitie</th><th></th><th></th><th></th></tr>`+
     row('Totaal',r.totC,r.tot,half(r.tot),r.maj,'maj')+
     row(GL.nl,r.nl.c,r.nl.n,half(r.nl.n),r.nl.c>=half(r.nl.n),'nlM')+
     row(GL.fr,r.fr.c,r.fr.n,half(r.fr.n),r.fr.c>=half(r.fr.n),'frM')+
     (two?row('Tweederde totaal',r.totC,r.tot,third(r.tot),r.two,'two','sep')+
     row('Tweederde '+GL.nl.toLowerCase(),r.nl.c,r.nl.n,third(r.nl.n),r.nl.c*3>=r.nl.n*2,'nl2')+
     row('Tweederde '+GL.fr.toLowerCase(),r.fr.c,r.fr.n,third(r.fr.n),r.fr.c*3>=r.fr.n*2,'fr2'):'')+
-    (r.dg?`<tr><td>${GL.dg}</td><td><b>${r.dg.c}</b> / ${r.dg.n}</td><td></td><td></td><td></td></tr>`:'')+`</table>`;
+    (r.dg?`<tr><td>${GL.dg}</td><td><b>${r.dg.c}</b> / ${r.dg.n}</td><td></td><td></td><td></td></tr>`:'')+`</table></div>`;
 }
 function probsOf(list){ const n=list.length||1, k=['maj','nlM','frM','two','nl2','fr2'], o={}; k.forEach(x=>o[x]=0);
   list.forEach(r=>{ o.maj+=r.maj; o.nlM+=r.nl.c>=Math.floor(r.nl.n/2)+1; o.frM+=r.fr.c>=Math.floor(r.fr.n/2)+1; o.two+=r.two; o.nl2+=r.nl.c*3>=r.nl.n*2; o.fr2+=r.fr.c*3>=r.fr.n*2; });
