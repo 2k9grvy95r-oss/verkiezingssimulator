@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verkiezingssimulator België</title>
-<meta name="claude:search" content="Verkiezingssimulator voor België: peilingen invoeren, een gewogen peilinggemiddelde in de stijl van FiveThirtyEight, en zetelprojecties per kieskring met D'Hondt en kiesdrempel. Dekt Kamer en Senaat, Vlaams, Waals, Brussels en Duitstalig parlement, de Federatie Wallonië-Brussel en het Europees Parlement, in het Nederlands, Frans en Duits, met halfrond, kansintervallen uit een Monte-Carlosimulatie, een coalitiecalculator en alle uitslagen sinds 2003 per kieskring.">
+<meta name="claude:search" content="Verkiezingssimulator voor België: peilingen invoeren, een gewogen peilinggemiddelde in de stijl van FiveThirtyEight, en zetelprojecties per kieskring met D'Hondt en kiesdrempel. Dekt Kamer en Senaat, Vlaams, Waals, Brussels en Duitstalig parlement, de Federatie Wallonië-Brussel en het Europees Parlement, in het Nederlands, Frans, Duits en Engels, met halfrond, kansintervallen uit een Monte-Carlosimulatie, een coalitiecalculator en alle uitslagen sinds 2003 per kieskring.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -293,7 +293,7 @@ const LI=()=>I18N.IDX[st.lang]??0;
 const distN=n=>(I18N.DIST[n]||[])[LI()]||n, regN=r=>I18N.REG[st.lang][r]||M.REGIONS[r].n;
 const LS='bevsim-v1';
 const navLang=(navigator.language||'nl').slice(0,2).toLowerCase();
-let st={lang:['nl','fr','de'].includes(navLang)?navLang:'nl',parl:'KAMER',fed:'kamer',reg:'VL',mode:'avg',date:today,half:90,house:true,swing:'ratio',sys:1.5,loc:0.06,n:2000,rating:{},manRate:null,autoRate:true,excl:[],coal:{},man:{}};
+let st={lang:['nl','fr','de','en'].includes(navLang)?navLang:'nl',parl:'KAMER',fed:'kamer',reg:'VL',mode:'avg',date:today,half:90,house:true,swing:'ratio',sys:1.5,loc:0.06,n:2000,rating:{},manRate:null,autoRate:true,excl:[],coal:{},man:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 if(!st.manRate) st.manRate={...st.rating}; // oudere versies bewaarden het handmatige gewicht in st.rating
 const RT=window.ElecRatings;
@@ -729,13 +729,13 @@ formRegions();
 $('fDate').value=today; formParties();
 
 // taal: vaste teksten, methode, taalkeuze
-const LANG_NAME={nl:'Nederlands',fr:'Français',de:'Deutsch'};
+const LANG_NAME={nl:'Nederlands',fr:'Français',de:'Deutsch',en:'English'};
 function applyLang(){
   document.documentElement.lang=st.lang;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
   $('meth').innerHTML=t('meth').map(([h,p])=>`<p><b>${esc(h)}</b> ${esc(p)}</p>`).join('');
-  $('langSw').innerHTML=['nl','fr','de'].map(l=>segBtn(l===st.lang,`data-lang="${l}" lang="${l}" title="${LANG_NAME[l]}"`,l.toUpperCase())).join('');
+  $('langSw').innerHTML=['nl','fr','de','en'].map(l=>segBtn(l===st.lang,`data-lang="${l}" lang="${l}" title="${LANG_NAME[l]}"`,l.toUpperCase())).join('');
   formRegions(); $('raters').dataset.k=''; $('man').dataset.mode='';
 }
 function recoal(){ if(isSen()) renderCoal(senStats(),SEN_P); else renderCoal(stats(st.parl),PARL(st.parl)); }

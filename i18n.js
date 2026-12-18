@@ -1,4 +1,4 @@
-// Teksten van de interface in het Nederlands, Frans en Duits.
+// Teksten van de interface in het Nederlands, Frans, Duits en Engels.
 // Een waarde is een tekst of een functie die de tekst opbouwt uit getallen of namen.
 (function(root){
 'use strict';
@@ -7,41 +7,45 @@
 const TABS={
   nl:['KAMER','VLP','BRP','WLP','FWB','DGP','EU'],
   fr:['KAMER','WLP','FWB','BRP','VLP','DGP','EU'],
-  de:['KAMER','DGP','WLP','FWB','BRP','VLP','EU']
+  de:['KAMER','DGP','WLP','FWB','BRP','VLP','EU'],
+  en:['KAMER','VLP','BRP','WLP','FWB','DGP','EU']
 };
 
 const PARL={
-  nl:{KAMER:['Kamer van volksvertegenwoordigers','Kamer'],VLP:['Vlaams Parlement','Vlaams'],WLP:['Waals Parlement','Waals'],BRP:['Brussels Hoofdstedelijk Parlement','Brussels'],
+  nl:{KAMER:['Kamer van volksvertegenwoordigers','Kamer'],VLP:['Vlaams Parlement','Vlaams'],WLP:['Waals Parlement','Waals'],BRP:['Brussels Hoofdstedelijk Parlement','Brussel'],
       FWB:['Parlement van de Federatie Wallonië-Brussel','Wallonië-Brussel'],DGP:['Parlement van de Duitstalige Gemeenschap','Duitstalig'],EU:['Europees Parlement (Belgische zetels)','Europees'],SENAAT:['Senaat','Senaat'],FED:['Federaal','Federaal']},
   fr:{KAMER:['Chambre des représentants','Chambre'],VLP:['Parlement flamand','Flandre'],WLP:['Parlement de Wallonie','Wallonie'],BRP:['Parlement de la Région de Bruxelles-Capitale','Bruxelles'],
       FWB:['Parlement de la Fédération Wallonie-Bruxelles','Wallonie-Bruxelles'],DGP:['Parlement de la Communauté germanophone','Germanophone'],EU:['Parlement européen (sièges belges)','Europe'],SENAAT:['Sénat','Sénat'],FED:['Fédéral','Fédéral']},
   de:{KAMER:['Abgeordnetenkammer','Kammer'],VLP:['Flämisches Parlament','Flandern'],WLP:['Wallonisches Parlament','Wallonien'],BRP:['Parlament der Region Brüssel-Hauptstadt','Brüssel'],
-      FWB:['Parlament der Föderation Wallonie-Brüssel','Wallonie-Brüssel'],DGP:['Parlament der Deutschsprachigen Gemeinschaft','DG'],EU:['Europäisches Parlament (belgische Sitze)','Europa'],SENAAT:['Senat','Senat'],FED:['Föderal','Föderal']}
+      FWB:['Parlament der Föderation Wallonie-Brüssel','Wallonie-Brüssel'],DGP:['Parlament der Deutschsprachigen Gemeinschaft','DG'],EU:['Europäisches Parlament (belgische Sitze)','Europa'],SENAAT:['Senat','Senat'],FED:['Föderal','Föderal']},
+  en:{KAMER:['Chamber of Representatives','Chamber'],VLP:['Flemish Parliament','Flanders'],WLP:['Walloon Parliament','Wallonia'],BRP:['Brussels-Capital Region Parliament','Brussels'],
+      FWB:['Parliament of the Wallonia-Brussels Federation','Wallonia-Brussels'],DGP:['Parliament of the German-speaking Community','German-speaking'],EU:['European Parliament (Belgian seats)','Europe'],SENAAT:['Senate','Senate'],FED:['Federal','Federal']}
 };
 const REG={
   nl:{VL:'Vlaanderen',WL:'Wallonië',BXL:'Brussel',DG:'Duitstalige Gemeenschap'},
   fr:{VL:'Flandre',WL:'Wallonie',BXL:'Bruxelles',DG:'Communauté germanophone'},
-  de:{VL:'Flandern',WL:'Wallonien',BXL:'Brüssel',DG:'Deutschsprachige Gemeinschaft'}
+  de:{VL:'Flandern',WL:'Wallonien',BXL:'Brüssel',DG:'Deutschsprachige Gemeinschaft'},
+  en:{VL:'Flanders',WL:'Wallonia',BXL:'Brussels',DG:'German-speaking Community'}
 };
 // namen van kieskringen en kiescolleges; sleutel = naam in de basisdata
 const DIST={
-  'Antwerpen':['Antwerpen','Anvers','Antwerpen'],'Oost-Vlaanderen':['Oost-Vlaanderen','Flandre orientale','Ostflandern'],'West-Vlaanderen':['West-Vlaanderen','Flandre occidentale','Westflandern'],
-  'Vlaams-Brabant':['Vlaams-Brabant','Brabant flamand','Flämisch-Brabant'],'Limburg':['Limburg','Limbourg','Limburg'],'Brussel-Hoofdstad':['Brussel-Hoofdstad','Bruxelles-Capitale','Brüssel-Hauptstadt'],
-  'Waals-Brabant':['Waals-Brabant','Brabant wallon','Wallonisch-Brabant'],'Henegouwen':['Henegouwen','Hainaut','Hennegau'],'Luik':['Luik','Liège','Lüttich'],'Luxemburg':['Luxemburg','Luxembourg','Luxemburg'],'Namen':['Namen','Namur','Namur'],
-  'Brussel (Nederlandstalig)':['Brussel (Nederlandstalig)','Bruxelles (néerlandophones)','Brüssel (niederländischsprachig)'],
-  'Hainaut':['Henegouwen','Hainaut','Hennegau'],'Liège':['Luik','Liège','Lüttich'],'Namur':['Namen','Namur','Namur'],'Brabant wallon':['Waals-Brabant','Brabant wallon','Wallonisch-Brabant'],'Luxembourg':['Luxemburg','Luxembourg','Luxemburg'],
-  'Franse taalgroep':['Franse taalgroep','Groupe linguistique français','Französische Sprachgruppe'],'Nederlandse taalgroep':['Nederlandse taalgroep','Groupe linguistique néerlandais','Niederländische Sprachgruppe'],
-  'Duitstalige Gemeenschap':['Duitstalige Gemeenschap','Communauté germanophone','Deutschsprachige Gemeinschaft'],
-  'Nederlandstalig kiescollege':['Nederlandstalig kiescollege','Collège néerlandophone','Niederländischsprachiges Wahlkollegium'],
-  'Franstalig kiescollege':['Franstalig kiescollege','Collège francophone','Französischsprachiges Wahlkollegium'],
-  'Duitstalig kiescollege':['Duitstalig kiescollege','Collège germanophone','Deutschsprachiges Wahlkollegium'],
-  'Brussel-Halle-Vilvoorde + Leuven':['Brussel-Halle-Vilvoorde + Leuven','Bruxelles-Hal-Vilvorde + Louvain','Brüssel-Halle-Vilvoorde + Löwen'],
-  'Vlaams Parlement':['Vlaams Parlement','Parlement flamand','Flämisches Parlament'],'Parlement wallon':['Waals Parlement','Parlement wallon','Wallonisches Parlament'],
-  'Brussel (19 uit de Franse taalgroep)':['Brussel (19 uit de Franse taalgroep)','Bruxelles (19 du groupe français)','Brüssel (19 aus der französischen Sprachgruppe)']
+  'Antwerpen':['Antwerpen','Anvers','Antwerpen','Antwerp'],'Oost-Vlaanderen':['Oost-Vlaanderen','Flandre orientale','Ostflandern','East Flanders'],'West-Vlaanderen':['West-Vlaanderen','Flandre occidentale','Westflandern','West Flanders'],
+  'Vlaams-Brabant':['Vlaams-Brabant','Brabant flamand','Flämisch-Brabant','Flemish Brabant'],'Limburg':['Limburg','Limbourg','Limburg','Limburg'],'Brussel-Hoofdstad':['Brussel-Hoofdstad','Bruxelles-Capitale','Brüssel-Hauptstadt','Brussels-Capital'],
+  'Waals-Brabant':['Waals-Brabant','Brabant wallon','Wallonisch-Brabant','Walloon Brabant'],'Henegouwen':['Henegouwen','Hainaut','Hennegau','Hainaut'],'Luik':['Luik','Liège','Lüttich','Liège'],'Luxemburg':['Luxemburg','Luxembourg','Luxemburg','Luxembourg'],'Namen':['Namen','Namur','Namur','Namur'],
+  'Brussel (Nederlandstalig)':['Brussel (Nederlandstalig)','Bruxelles (néerlandophones)','Brüssel (niederländischsprachig)','Brussels (Dutch-speaking)'],
+  'Hainaut':['Henegouwen','Hainaut','Hennegau','Hainaut'],'Liège':['Luik','Liège','Lüttich','Liège'],'Namur':['Namen','Namur','Namur','Namur'],'Brabant wallon':['Waals-Brabant','Brabant wallon','Wallonisch-Brabant','Walloon Brabant'],'Luxembourg':['Luxemburg','Luxembourg','Luxemburg','Luxembourg'],
+  'Franse taalgroep':['Franse taalgroep','Groupe linguistique français','Französische Sprachgruppe','French-language group'],'Nederlandse taalgroep':['Nederlandse taalgroep','Groupe linguistique néerlandais','Niederländische Sprachgruppe','Dutch-language group'],
+  'Duitstalige Gemeenschap':['Duitstalige Gemeenschap','Communauté germanophone','Deutschsprachige Gemeinschaft','German-speaking Community'],
+  'Nederlandstalig kiescollege':['Nederlandstalig kiescollege','Collège néerlandophone','Niederländischsprachiges Wahlkollegium','Dutch-speaking electoral college'],
+  'Franstalig kiescollege':['Franstalig kiescollege','Collège francophone','Französischsprachiges Wahlkollegium','French-speaking electoral college'],
+  'Duitstalig kiescollege':['Duitstalig kiescollege','Collège germanophone','Deutschsprachiges Wahlkollegium','German-speaking electoral college'],
+  'Brussel-Halle-Vilvoorde + Leuven':['Brussel-Halle-Vilvoorde + Leuven','Bruxelles-Hal-Vilvorde + Louvain','Brüssel-Halle-Vilvoorde + Löwen','Brussels-Halle-Vilvoorde + Leuven'],
+  'Vlaams Parlement':['Vlaams Parlement','Parlement flamand','Flämisches Parlament','Flemish Parliament'],'Parlement wallon':['Waals Parlement','Parlement wallon','Wallonisches Parlament','Walloon Parliament'],
+  'Brussel (19 uit de Franse taalgroep)':['Brussel (19 uit de Franse taalgroep)','Bruxelles (19 du groupe français)','Brüssel (19 aus der französischen Sprachgruppe)','Brussels (19 from the French-language group)']
 };
 // korte naam van een Europees kiescollege in de keuzeknop
-const COL={nl:{NL:'Nederlandstalig',FR:'Franstalig',DG:'Duitstalig',ALL:'Samen'},fr:{NL:'Néerlandophone',FR:'Francophone',DG:'Germanophone',ALL:'Ensemble'},de:{NL:'Niederländischsprachig',FR:'Französischsprachig',DG:'Deutschsprachig',ALL:'Zusammen'}};
-const PARTY={fr:{OTH:'Autres',ANDERS:'Anders (ex-Open VLD)',ECOLODG:'Ecolo (DG)'},de:{OTH:'Andere',ANDERS:'Anders (ex-Open VLD)'}};
+const COL={nl:{NL:'Nederlandstalig',FR:'Franstalig',DG:'Duitstalig',ALL:'Samen'},fr:{NL:'Néerlandophone',FR:'Francophone',DG:'Germanophone',ALL:'Ensemble'},de:{NL:'Niederländischsprachig',FR:'Französischsprachig',DG:'Deutschsprachig',ALL:'Zusammen'},en:{NL:'Dutch-speaking',FR:'French-speaking',DG:'German-speaking',ALL:'Combined'}};
+const PARTY={fr:{OTH:'Autres',ANDERS:'Anders (ex-Open VLD)',ECOLODG:'Ecolo (DG)'},de:{OTH:'Andere',ANDERS:'Anders (ex-Open VLD)'},en:{OTH:'Other',ANDERS:'Anders (ex-Open VLD)'}};
 
 const nl={
   title:'Verkiezingssimulator België', sub:"Peilinggemiddelde → zetels per kieskring, met D'Hondt en kiesdrempel",
@@ -113,7 +117,7 @@ const nl={
    ['Brussel en de Kamer.','In 2024 stonden Groen, Vooruit, cd&v en Open VLD in Brussel niet apart op voor de Kamer; hun peilingscore wordt opgeteld bij Ecolo, PS, Les Engagés en MR. PVDA en PTB tellen in de Kamer samen als PVDA-PTB.'],
    ['Beperkingen.','Peilingen in Wallonië meten DéFI zelden, dus DéFI volgt ‘andere’ daar. Het Franstalig Europees kiescollege volgt de Waalse peiling. Met de stemcijfers van 2024 geeft het model alle zetels exact terug, behalve in de Franse taalgroep van Brussel (MR 19 i.p.v. 20, PTB 16 i.p.v. 15).']
   ],
-  footer:"Uitslagen 2003–2024: FOD Binnenlandse Zaken (officiële brochures 2024), De Kamer (officiële uitslagen 2003–2014, fiche 09.02 en 09.03), Wikipedia (kieskringpagina's Kamer, regionale en Europese verkiezingen). Ingebouwde peilingen: Wikipedia, “Opinion polling for the next Belgian federal election”, en vanaf november 2026 de regionale cijfers van filipvanlaenen.github.io en de berichtgeving van HLN, La Libre en Le Soir (Ipsos voor HLN/VTM/Le Soir/RTL; iVOX voor HLN/VTM; Dedicated voor LN24; ULB-UAntwerpen voor VRT/RTBF/De Standaard). Eigen peilingen worden in deze pagina opgeslagen. Vlaggen en emblemen van Kamer en Senaat: Wikimedia Commons (emblemen CC BY-SA).",
+  footer:"Uitslagen 2003–2024: FOD Binnenlandse Zaken (officiële brochures 2024), De Kamer (officiële uitslagen 2003–2014, fiche 09.02 en 09.03), Wikipedia (kieskringpagina's Kamer, regionale en Europese verkiezingen). Ingebouwde peilingen: Wikipedia, “Opinion polling for the next Belgian federal election”, en vanaf november 2026 de regionale cijfers van filipvanlaenen.github.io en de berichtgeving van HLN, La Libre en Le Soir (Ipsos voor HLN/VTM/Le Soir/RTL; iVOX voor HLN/VTM; Dedicated voor LN24; ULB-UAntwerpen voor VRT/RTBF/De Standaard). Eigen peilingen worden in deze pagina opgeslagen. Vlaggen en emblemen van Kamer en Senaat: Wikimedia Commons (embleem Kamer CC BY-SA, Senaat CC0).",
   noteFwb:'75 leden van het Waals Parlement en 19 Brusselse Franstaligen.', noteWlp:'Zetels per provincie (apparentering) i.p.v. per circonscription.',
   noteEuFr:'Volgt de Waalse peiling (Brusselse Franstaligen niet apart).', noteEuDg:'Eén zetel: gaat naar de grootste partij.', noteEu:'Franstalig kiescollege volgt de Waalse peiling (Brusselse Franstaligen niet apart).'
 };
@@ -188,7 +192,7 @@ const fr={
    ['Bruxelles et la Chambre.','En 2024, Groen, Vooruit, cd&v et Open VLD ne se présentaient pas séparément à Bruxelles pour la Chambre ; leur score est ajouté à Ecolo, PS, Les Engagés et MR. PVDA et PTB comptent ensemble comme PVDA-PTB à la Chambre.'],
    ['Limites.','Les sondages en Wallonie mesurent rarement DéFI, qui y suit donc « autres ». Le collège européen francophone suit le sondage wallon. Avec les voix de 2024, le modèle retrouve tous les sièges, sauf dans le groupe français de Bruxelles (MR 19 au lieu de 20, PTB 16 au lieu de 15).']
   ],
-  footer:"Résultats 2003–2024 : SPF Intérieur (brochures officielles 2024), Chambre (résultats officiels 2003–2014, fiches 09.02 et 09.03), Wikipédia (pages des circonscriptions, élections régionales et européennes). Sondages intégrés : Wikipédia, « Opinion polling for the next Belgian federal election », et depuis novembre 2026 les chiffres régionaux de filipvanlaenen.github.io et la presse (HLN, La Libre, Le Soir ; Ipsos pour HLN/VTM/Le Soir/RTL ; iVOX pour HLN/VTM ; Dedicated pour LN24 ; ULB-UAntwerpen pour VRT/RTBF/De Standaard). Vos propres sondages sont enregistrés dans cette page. Drapeaux et emblèmes de la Chambre et du Sénat : Wikimedia Commons (emblèmes CC BY-SA).",
+  footer:"Résultats 2003–2024 : SPF Intérieur (brochures officielles 2024), Chambre (résultats officiels 2003–2014, fiches 09.02 et 09.03), Wikipédia (pages des circonscriptions, élections régionales et européennes). Sondages intégrés : Wikipédia, « Opinion polling for the next Belgian federal election », et depuis novembre 2026 les chiffres régionaux de filipvanlaenen.github.io et la presse (HLN, La Libre, Le Soir ; Ipsos pour HLN/VTM/Le Soir/RTL ; iVOX pour HLN/VTM ; Dedicated pour LN24 ; ULB-UAntwerpen pour VRT/RTBF/De Standaard). Vos propres sondages sont enregistrés dans cette page. Drapeaux et emblèmes de la Chambre et du Sénat : Wikimedia Commons (emblème de la Chambre CC BY-SA, du Sénat CC0).",
   noteFwb:'75 membres du Parlement de Wallonie et 19 francophones bruxellois.', noteWlp:'Sièges par province (apparentement) au lieu de par circonscription.',
   noteEuFr:'Suit le sondage wallon (francophones bruxellois pas séparés).', noteEuDg:'Un siège : il va au premier parti.', noteEu:'Le collège francophone suit le sondage wallon (francophones bruxellois pas séparés).'
 };
@@ -263,11 +267,86 @@ const de={
    ['Brüssel und die Kammer.','2024 traten Groen, Vooruit, cd&v und Open VLD in Brüssel für die Kammer nicht getrennt an; ihr Umfragewert wird Ecolo, PS, Les Engagés und MR zugeschlagen. PVDA und PTB zählen in der Kammer zusammen als PVDA-PTB.'],
    ['Grenzen.','Umfragen in Wallonien messen DéFI selten, daher folgt DéFI dort „Andere“. Das französischsprachige Europawahlkollegium folgt der wallonischen Umfrage. Mit den Stimmen von 2024 ergibt das Modell alle Sitze exakt, außer in der französischen Sprachgruppe Brüssels (MR 19 statt 20, PTB 16 statt 15).']
   ],
-  footer:"Ergebnisse 2003–2024: FÖD Inneres (offizielle Broschüren 2024), Abgeordnetenkammer (offizielle Ergebnisse 2003–2014, Blätter 09.02 und 09.03), Wikipedia (Wahlkreisseiten, Regional- und Europawahlen). Eingebaute Umfragen: Wikipedia, „Opinion polling for the next Belgian federal election“, und ab November 2026 die regionalen Zahlen von filipvanlaenen.github.io sowie die Presse (HLN, La Libre, Le Soir; Ipsos für HLN/VTM/Le Soir/RTL; iVOX für HLN/VTM; Dedicated für LN24; ULB-UAntwerpen für VRT/RTBF/De Standaard). Eigene Umfragen werden auf dieser Seite gespeichert. Flaggen und Embleme von Kammer und Senat: Wikimedia Commons (Embleme CC BY-SA).",
+  footer:"Ergebnisse 2003–2024: FÖD Inneres (offizielle Broschüren 2024), Abgeordnetenkammer (offizielle Ergebnisse 2003–2014, Blätter 09.02 und 09.03), Wikipedia (Wahlkreisseiten, Regional- und Europawahlen). Eingebaute Umfragen: Wikipedia, „Opinion polling for the next Belgian federal election“, und ab November 2026 die regionalen Zahlen von filipvanlaenen.github.io sowie die Presse (HLN, La Libre, Le Soir; Ipsos für HLN/VTM/Le Soir/RTL; iVOX für HLN/VTM; Dedicated für LN24; ULB-UAntwerpen für VRT/RTBF/De Standaard). Eigene Umfragen werden auf dieser Seite gespeichert. Flaggen und Embleme von Kammer und Senat: Wikimedia Commons (Emblem der Kammer CC BY-SA, des Senats CC0).",
   noteFwb:'75 Mitglieder des Wallonischen Parlaments und 19 französischsprachige Brüsseler.', noteWlp:'Sitze pro Provinz (Listenverbindung) statt pro Bezirk.',
   noteEuFr:'Folgt der wallonischen Umfrage (französischsprachige Brüsseler nicht getrennt).', noteEuDg:'Ein Sitz: geht an die stärkste Partei.', noteEu:'Das französischsprachige Kollegium folgt der wallonischen Umfrage (französischsprachige Brüsseler nicht getrennt).'
 };
 
-const LANGS={nl,fr,de}, IDX={nl:0,fr:1,de:2};
+const en={
+  title:'Belgium Election Simulator', sub:"Polling average → seats per constituency, with D'Hondt and electoral threshold",
+  langLabel:'Language', navLabel:'Parliament', subLabel:'Part', jumpLabel:'Jump to',
+  calc:'Calculating…', sims:n=>n+' simulations', res24:'2024 result',
+  dbLoad:'loading', dbLocal:'polls saved locally', dbShared:'polls saved and shared', dbDown:'storage unavailable',
+  jSeats:'Seats', jCoal:'Coalition', jSen:'Composition', jDist:'Constituencies', jHist:'Results', jPolls:'Polls', jRate:'Pollsters', jSet:'Settings', jMeth:'Method',
+  hemi:'Hemicycle', seats:'seats', needMaj:'for a majority', largest:p=>'largest: '+p,
+  party:'Party', proj:'Projection', i80:'80%',
+  hemiNote:n=>`Median per party; because of rounding the total may differ slightly from ${n}.`,
+  noPolls:'no polls: 2024 result', nPolls:n=>n+' polls',
+  senH:'How the Senate is composed',
+  coalH:'Build a coalition', coalHFed:'Build a coalition: Chamber and Senate', pickParties:'Choose parties', clearAll:'Clear all', noneYet:'No parties chosen yet.',
+  coalLead:'Choose parties below. Their seats turn coloured in the hemicycle; the rest stays grey. The line in the bar marks the majority.',
+  coalLeadBr:'Choose parties below. Their seats turn coloured in the hemicycle; the rest stays grey. French-language group on the left, Dutch-language group on the right. The line in each bar marks the majority.',
+  coalLeadFed:'Choose parties below. Their seats turn coloured in both hemicycles; the rest stays grey.',
+  seatsMaj:(n,m)=>`${n} seats · majority ${m}`, hemiCoal:'Hemicycle with coalition',
+  whole:'Whole parliament', need:'needed', chance:'Chance', chanceH:'Chance', fixed:'fixed', of:'of', median:'median',
+  yes:'Yes', no:'No', possible:'Possible', notPossible:'Not possible',
+  maj:'Majority', majDetail:(c,n,m,med,s24,p)=>`${c} of ${n} (${m} needed) · median ${med} · 2024: ${s24} · chance ${p}`,
+  coalNote:'Hemicycle and seats: central projection. Chances: share of the simulations.',
+  coalNoteFwb:' The Walloon Parliament and the French-language group of the Brussels Parliament are elected together; the 19 Brussels members follow each group\'s seats there.',
+  gNl:'Dutch-language group', gFr:'French-language group', gDg:'German-speaking senator', nlShort:'Dutch-speaking', frShort:'French-speaking',
+  brSub:(t,f,n)=>`${t} seats · ${f} French-speaking, ${n} Dutch-speaking`, brHemi:'Hemicycle of the Brussels Parliament with coalition per language group',
+  majBoth:'Majority in both language groups', majWhole:'Majority in the whole parliament',
+  brBoth:(f,fn,n,nn,p)=>`FR ${f} (${fn} needed), NL ${n} (${nn} needed) · chance ${p}`, brWhole:(c,t,p)=>`${c} of ${t} · chance ${p}`,
+  brNote:'Hemicycle and seats: central projection. Chances: share of the simulations. The Brussels government needs a majority in each language group.',
+  coalition:'Coalition', total:'Total', twoTotal:'Two-thirds overall', twoOf:g=>'Two-thirds '+g,
+  senLab:'Senate', senFollow:'Follows the new election', senFrozen:'Stays as in 2024',
+  kSub:(t,nl,fr)=>`${t} seats · ${nl} NL, ${fr} FR`, sSub:(t,nl,fr,fz)=>`${t} seats · ${nl} NL, ${fr} FR, 1 DG${fz?' · 2024 composition':''}`,
+  kHemi:'Hemicycle of the Chamber with coalition', sHemi:'Hemicycle of the Senate with coalition',
+  govK:'Government with a majority in the Chamber', constRev:'Constitutional amendment', special:'Special law (state reform)',
+  constTxt:(k,kn,s,sn)=>`Two-thirds in the Chamber (${k}/${kn}) and the Senate (${s}/${sn})`, specialTxt:'A majority in each language group and two-thirds overall, in both houses',
+  fedNote:'Hemicycles and seats: central projection. Chances: share of the simulations. Language group in the Chamber: members elected in Flemish constituencies and Flemish parties in Brussels count as Dutch-speaking, the rest as French-speaking (2024: 87 NL, 63 FR). In the Senate: 29 + 6 Dutch-speaking, 20 + 4 French-speaking; the German-speaking senator belongs to no language group. A constitutional amendment needs two-thirds of the votes in the Chamber and the Senate; a special law also needs a majority in each language group. Attendance quorum not taken into account.',
+  fedNoteFz:' The Senate stays here as it was after 2024, as if only the Chamber were re-elected.',
+  senCols:['Community NL','Community FR','German-sp.','Co-opted NL','Co-opted FR'],
+  senNote:"The Senate is not directly elected. The 29 Dutch-speaking community senators are allocated with D'Hondt on the votes for the Flemish Parliament, the 20 French-speaking ones on the votes for the Walloon Parliament and the French-language group of the Brussels Parliament. A party needs at least 1 seat and 5% there (French-speaking: in both). The 10 co-opted senators (6 NL, 4 FR) are allocated by largest remainder on the Chamber votes per language group. The German-speaking senator is chosen by the Parliament of the German-speaking Community; the model gives the seat to the largest party there (2024: ProDG). With the 2024 result the model reproduces the actual allocation exactly. This table shows the central projection, without uncertainty.",
+  distH:'Seats per constituency', district:'Constituency', distNote:'Per cell: median seats and expected vote share. Grey: below the threshold.',
+  histH:'Results 2003–2024', histTblH:'Votes and seats per election', detail:'Detail', year:'Year', now:'Now', other:'Other',
+  histLead:(n,y)=>`${n}: seats per election since ${y}, with the current projection on top.`,
+  histFwb:"Walloon Parliament plus 19 French-speaking Brussels members, allocated with D'Hondt on each group's seats in the French-language group. Percentages over all votes in Wallonia and the French-language group combined. Party names as at the time.",
+  histEu:'Percentages within this electoral college; “Other” is the difference to 100%. Party names as at the time. The number of seats per college differed between elections.',
+  histKamer:'Party names as on the ballot at the time. Before 2014, Brussels-Halle-Vilvoorde and Leuven were separate constituencies with list grouping; combined here. Walloon Brabant 2019: cdH, PTB and DéFI derived from the national total. In 2019 Vlaams Belang also got some 18,000 votes in Wallonia; these are under “Other”. In Brussels, Flemish parties partly ran on joint lists in 2019 and 2024.',
+  histOther:'Percentages over the whole parliament or college; “Other” is the difference to 100%. Party names as at the time.',
+  pollH:'Polls and average', region:'Region', trend:'Trend of the polling average', avgNow:'Average now', addPoll:'Add a poll', allPolls:'All polls',
+  fieldEnd:'End of fieldwork', pollster:'Pollster', sponsor:'Commissioned by', sample:'Sample', save:'Save',
+  sigma:'± (1σ)', date:'Date', own:'own', ignore:'Ignore', include:'Include', del:'Delete', noRegPolls:'No polls for this region yet.',
+  trendNote:(ref,src)=>`Lines: the average as it stood at each moment; dots: individual polls. Starting point: ${ref}. Source now: ${src}.`,
+  refLabel:{VL:'Chamber 2024, Flemish constituencies',WL:'Chamber 2024, Walloon constituencies',BXL:'Brussels Parliament 2024 (both language groups)',DG:'German-speaking Community Parliament 2024'},
+  needTwo:'Enter at least two parties.', saved:(r,d)=>`Saved (${r}, ${d}).`, sumWarn:s=>` Note: the total is ${s}%; the model rescales to 100.`, saveFail:'Saving failed: ', delFail:'Deleting failed.',
+  rateH:'Accuracy per pollster', rateHistSum:'Score of each poll for 2019 and 2024',
+  rCols:['Pollster','Grade','Polls','Mean error (pp)','Plus-minus','Weight','Largest miss','Still polling'],
+  rOver:n=>`over ${n} result${n>1?'s':''}`, rNone:'no polls shortly before 2019 or 2024', yesLow:'yes',
+  rateNote:(w,sl,on)=>`Every poll from the last ${w} days before the 2019 and 2024 Chamber elections is compared with the result in its region. Plus-minus: the poll's error minus the error of the other polls for the same election and region, adjusted for sample and distance to the election (+${sl} pp per day) and shrunk towards 0 when there are few polls. Negative is better. ${on?'The weight counts in the average.':'The weight is switched off (see Settings).'}`,
+  hCols:['Result','Date','Pollster','n','Days before','Error (pp)','Plus-minus','Largest error'],
+  setH:'Settings', sMode:'Source of the figures', sModeS:'Basis of the projection', mAvg:'Weighted average', mLast:'Latest poll', mRes:'2024 result', mMan:'Own scenario',
+  sDate:'Reference date', sDateS:'The average as it stood then', sHalf:'Half-life (days)', sHalfS:'A poll this old counts half',
+  sHouse:'Correct house effects', sHouseS:'Systematic deviation per pollster', sSwing:'Translation to constituencies', swRatio:'Proportional', swUni:'Uniform (percentage points)',
+  sSys:'Polling error (pp)', sSysS:'Extra error beyond the sample, for a party at 10%', sLoc:'Local noise', sLocS:'Relative deviation per constituency', sN:'Simulations',
+  wH:'Weight per pollster', sAuto:'Weight by accuracy', sAutoS:'Pollsters that were more accurate before count more',
+  wFrom:(a,g)=>`× ${a} from grade ${g}`, noHist:'(no history)', wMan:'Manual weight',
+  manH:'Own scenario', manS:'(% per region, rescaled to 100)',
+  methH:'How the model works',
+  meth:[
+   ['Average.','Per region (Flanders, Wallonia, Brussels, German-speaking Community) each poll gets a weight: halved per half-life, √(sample/1000) up to a maximum of 2, and the weight of the pollster. By default that weight follows from the accuracy grade (0.5 to 1.5; pollsters without history 0.9) and can be adjusted by hand per pollster. Optionally the mean deviation of each pollster from the other polls in the same period is subtracted (house effect, shrunk towards zero when there are few polls).'],
+   ['From region to constituency.','The ratio between poll and 2024 result in the region is applied to the 2024 result of each constituency (proportional swing), or as a fixed number of percentage points (uniform). Parties the poll does not measure separately follow “other”.'],
+   ['Seats.',"D'Hondt per constituency with a 5% threshold (Chamber, Flemish, Walloon, Brussels per language group). European and German-speaking: D'Hondt without threshold. Walloon Parliament per province, which approximates list grouping. Wallonia-Brussels Federation: the 75 Walloon seats plus 19 from Brussels, allocated with D'Hondt on the seats in the French-language group."],
+   ['Uncertainty.','A Monte Carlo simulation draws a deviation per region and party (sampling error based on the effective sample plus a fixed polling error) and local noise per constituency. The bars show the 80% interval; the tick is the median.'],
+   ['Brussels and the Chamber.','In 2024 Groen, Vooruit, cd&v and Open VLD did not run separately in Brussels for the Chamber; their poll score is added to Ecolo, PS, Les Engagés and MR. PVDA and PTB count together as PVDA-PTB in the Chamber.'],
+   ['Limitations.','Polls in Wallonia rarely measure DéFI, so DéFI follows “other” there. The French-speaking European electoral college follows the Walloon poll. With the 2024 votes the model reproduces every seat exactly, except in the French-language group of Brussels (MR 19 instead of 20, PTB 16 instead of 15).']
+  ],
+  footer:"Results 2003–2024: FPS Home Affairs (official 2024 brochures), the Chamber (official results 2003–2014, sheets 09.02 and 09.03), Wikipedia (Chamber constituency pages, regional and European elections). Built-in polls: Wikipedia, “Opinion polling for the next Belgian federal election”, and from November 2026 the regional figures of filipvanlaenen.github.io and the press (HLN, La Libre, Le Soir; Ipsos for HLN/VTM/Le Soir/RTL; iVOX for HLN/VTM; Dedicated for LN24; ULB-UAntwerpen for VRT/RTBF/De Standaard). Your own polls are saved on this page. Flags and emblems of the Chamber and Senate: Wikimedia Commons (Chamber emblem CC BY-SA, Senate emblem CC0).",
+  noteFwb:'75 members of the Walloon Parliament and 19 French-speaking Brussels members.', noteWlp:'Seats per province (list grouping) instead of per district.',
+  noteEuFr:'Follows the Walloon poll (French-speaking Brussels voters not separate).', noteEuDg:'One seat: goes to the largest party.', noteEu:'The French-speaking college follows the Walloon poll (French-speaking Brussels voters not separate).'
+};
+
+const LANGS={nl,fr,de,en}, IDX={nl:0,fr:1,de:2,en:3};
 root.ElecI18n={LANGS,TABS,PARL,REG,DIST,COL,PARTY,IDX};
 })(typeof window!=='undefined'?window:globalThis);
