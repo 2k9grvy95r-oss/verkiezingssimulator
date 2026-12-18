@@ -6,6 +6,7 @@ De interface is beschikbaar in het Nederlands, Frans, Duits en Engels (keuze rec
 
 ## Functies
 - Peilingen invoeren per regio (Vlaanderen, Wallonië, Brussel, Duitstalige Gemeenschap)
+- Peilingen toevoegen of wissen kan alleen een beheerder: knop ‘Beheer’ rechtsboven, aanmelden met het beheerderswachtwoord (in de code staat alleen de SHA-256 van `bevsim:`+wachtwoord, `ADMIN_HASH` in index.html). Gewone bezoekers zien het invulformulier niet. In de gedeelde versie op claude.ai zien de eigenaar en bijdragers met schrijfrecht het formulier zonder wachtwoord.
 - Gewogen gemiddelde in 538-stijl: halfwaardetijd, steekproefgewicht, gewicht per peiler, correctie voor huiseffecten
 - Swing van regio naar kieskring (proportioneel of uniform), D'Hondt met 5%-kiesdrempel
 - Nauwkeurigheidsscore per peiler in 538-stijl: elke peiling uit de laatste 100 dagen voor 2019 en 2024 vergeleken met de uitslag, plus-minus t.o.v. de andere peilers, cijfer A+ tot D en een gewicht (0,5–1,5) dat automatisch in het gemiddelde meetelt

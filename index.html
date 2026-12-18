@@ -75,9 +75,17 @@ header{}
 .topr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-left:auto}
 .lang button{min-height:36px;padding:0 10px;font-size:14px;letter-spacing:.04em}
 [hidden]{display:none!important}
+.admin{display:flex;align-items:center;gap:8px}
+#adminDlg{border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:20px;max-width:min(360px,92vw)}
+#adminDlg::backdrop{background:rgba(0,0,0,.35)}
+#adminDlg form{display:flex;flex-direction:column;gap:10px}
+#adminDlg input{min-height:40px;font-size:16px}
+#adminDlg .row{display:flex;gap:8px;justify-content:flex-end}
+.grid2.solo{grid-template-columns:minmax(0,1fr)}
 </style>
 <header><div class="wrap">
- <div class="top"><div><h1 data-t="title">Verkiezingssimulator België</h1><p id="sub" data-t="sub"></p></div><div class="topr"><div class="seg lang" id="langSw" role="group" data-ta="langLabel"></div><div id="status"></div></div></div>
+ <div class="top"><div><h1 data-t="title">Verkiezingssimulator België</h1><p id="sub" data-t="sub"></p></div><div class="topr"><div class="seg lang" id="langSw" role="group" data-ta="langLabel"></div><div class="admin"><div id="status"></div><button class="btn-s" id="adminBtn" type="button"></button></div></div></div>
+ <dialog id="adminDlg"><form id="adminForm" method="dialog"><h3 data-t="adminH" style="margin:0"></h3><p class="small mut" data-t="adminInfo" style="margin:0"></p><label class="small"><span data-t="adminPw"></span><br><input type="password" id="adminPw" autocomplete="current-password" required style="width:100%"></label><p class="small" id="adminMsg" style="color:var(--red);margin:0"></p><div class="row"><button type="button" class="btn-s" id="adminCancel" data-t="adminCancel"></button><button type="submit" class="btn-s on" data-t="adminGo"></button></div></form></dialog>
  </div></header>
 <nav class="navbar" id="bar" data-ta="navLabel"><div class="wrap">
  <div class="tabs" id="tabs" role="tablist"></div>
@@ -189,9 +197,9 @@ form.add label{display:flex;flex-direction:column;font-size:13px;color:var(--mut
  <svg id="trend" role="img" data-ta="trend"></svg>
  <div class="legend" id="legend"></div>
  <p class="mut small" id="trendNote"></p>
- <div class="grid2">
+ <div class="grid2" id="pollGrid">
   <div><h3 data-t="avgNow"></h3><div class="scroll"><table id="avgTbl"></table></div></div>
-  <div><h3 data-t="addPoll"></h3>
+  <div id="addBox" hidden><h3 data-t="addPoll"></h3>
    <form class="add" id="addForm">
     <label><span data-t="region"></span><select id="fReg"></select></label>
     <label><span data-t="fieldEnd"></span><input type="date" id="fDate" required></label>
@@ -299,6 +307,16 @@ if(!st.manRate) st.manRate={...st.rating}; // oudere versies bewaarden het handm
 const RT=window.ElecRatings;
 const hot=window.claude?.hot;
 let own=[], db=null, dbState='dbLoad', res=null, busy=0;
+// ---------- beheerder: alleen die ziet 'Peiling toevoegen' en kan eigen peilingen wissen ----------
+// Wachtwoord als SHA-256 van 'bevsim:'+wachtwoord. Op een statische site verbergt dit de invoer;
+// in de gedeelde versie op claude.ai bepaalt de database zelf wie mag schrijven.
+const ADMIN_HASH='e4d256c78328e486761ac5438620974cb76b309eb3b3aa3d3061b2aca2ca4376', ADMIN_LS=LS+'-admin';
+let admin=false, adminRole=false;
+try{ admin=localStorage.getItem(ADMIN_LS)===ADMIN_HASH; }catch(e){}
+async function sha(x){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)); return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
+const isAdmin=()=>admin||adminRole;
+function renderAdmin(){ const a=isAdmin(); $('addBox').hidden=!a; $('pollGrid').classList.toggle('solo',!a);
+  $('adminBtn').textContent=a?t('adminOut'):t('adminBtn'); $('adminBtn').hidden=adminRole&&!admin; }
 
 function save(){ try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){} hot?.snapshot?.(()=>st); }
 function polls(){ return [...M.BUILTIN_POLLS,...own].filter(p=>!st.excl.includes(p.id)); }
@@ -687,7 +705,7 @@ function renderPolls(){
   $('trendNote').textContent=t('trendNote',t('refLabel')[st.reg],(f=>typeof f==='function'?f():f||'')(c.info[st.reg]));
   const all=[...M.BUILTIN_POLLS,...own].filter(p=>p.region===st.reg).sort((a,b)=>b.date.localeCompare(a.date));
   $('pollTbl').innerHTML=`<tr><th>${t('date')}</th><th>${t('pollster')}</th><th>n</th>${R.parties.map(p=>`<th>${esc(PN(p))}</th>`).join('')}<th></th></tr>`+(all.length?all.map(p=>{ const x=M.normPoll(p), ex=st.excl.includes(p.id);
-    return `<tr style="${ex?'opacity:.45':''}"><td>${esc(p.date)}</td><td>${esc(p.pollster)}${p.builtin?'':` <span class="mut small">${t('own')}</span>`}${p.sponsor?` <span class="mut small">${esc(p.sponsor)}</span>`:''}</td><td>${esc(p.n||'')}</td>${R.parties.map(k=>`<td>${x[k]==null?'–':esc((x[k]||0).toFixed(1))}</td>`).join('')}<td><button class="btn-s" data-ex="${esc(p.id)}">${t(ex?'include':'ignore')}</button>${p.builtin?'':` <button class="btn-s" data-del="${esc(p.id)}">${t('del')}</button>`}</td></tr>`; }).join(''):`<tr><td colspan="9" class="mut">${t('noRegPolls')}</td></tr>`);
+    return `<tr style="${ex?'opacity:.45':''}"><td>${esc(p.date)}</td><td>${esc(p.pollster)}${p.builtin?'':` <span class="mut small">${t('own')}</span>`}${p.sponsor?` <span class="mut small">${esc(p.sponsor)}</span>`:''}</td><td>${esc(p.n||'')}</td>${R.parties.map(k=>`<td>${x[k]==null?'–':esc((x[k]||0).toFixed(1))}</td>`).join('')}<td><button class="btn-s" data-ex="${esc(p.id)}">${t(ex?'include':'ignore')}</button>${p.builtin||!isAdmin()?'':` <button class="btn-s" data-del="${esc(p.id)}">${t('del')}</button>`}</td></tr>`; }).join(''):`<tr><td colspan="9" class="mut">${t('noRegPolls')}</td></tr>`);
   drawTrend();
 }
 const trendObs=new ResizeObserver(()=>res&&drawTrend()); trendObs.observe($('trend'));
@@ -737,7 +755,19 @@ function applyLang(){
   $('meth').innerHTML=t('meth').map(([h,p])=>`<p><b>${esc(h)}</b> ${esc(p)}</p>`).join('');
   $('langSw').innerHTML=['nl','fr','de','en'].map(l=>segBtn(l===st.lang,`data-lang="${l}" lang="${l}" title="${LANG_NAME[l]}"`,l.toUpperCase())).join('');
   formRegions(); $('raters').dataset.k=''; $('man').dataset.mode='';
+  renderAdmin();
 }
+$('adminBtn').addEventListener('click',()=>{
+  if(admin){ admin=false; try{localStorage.removeItem(ADMIN_LS)}catch(e){} renderAdmin(); run(); return; }
+  $('adminPw').value=''; $('adminMsg').textContent=''; $('adminDlg').showModal(); $('adminPw').focus();
+});
+$('adminCancel').addEventListener('click',()=>$('adminDlg').close());
+$('adminForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(await sha('bevsim:'+$('adminPw').value)!==ADMIN_HASH){ $('adminMsg').textContent=t('adminBad'); $('adminPw').select(); return; }
+  admin=true; try{localStorage.setItem(ADMIN_LS,ADMIN_HASH)}catch(e){}
+  $('adminDlg').close(); renderAdmin(); run();
+});
 function recoal(){ if(isSen()) renderCoal(senStats(),SEN_P); else renderCoal(stats(st.parl),PARL(st.parl)); }
 // peilingregio volgt het tabblad; het invulformulier ook, zolang er niets is ingevuld
 function followRegion(){ const r=TAB_REG[view()]; if(!r) return; st.reg=r;
@@ -756,7 +786,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.cclear){ st.coal[st.parl==='KAMER'?'FED':st.parl]=[]; save(); recoal(); }
   else if(b.dataset.sfz){ st.senFrozen=b.dataset.sfz==='1'; save(); recoal(); }
   else if(b.dataset.ex){ const id=b.dataset.ex; st.excl=st.excl.includes(id)?st.excl.filter(x=>x!==id):[...st.excl,id]; save(); run(); }
-  else if(b.dataset.del){ delPoll(b.dataset.del); }
+  else if(b.dataset.del){ if(isAdmin()) delPoll(b.dataset.del); }
   else if(b.dataset.hy){ st.hy=b.dataset.hy; save(); renderHist(stats(view()),PARL(view())); }
 });
 // pijltjestoetsen in tabbladen en keuzegroepen
@@ -781,6 +811,7 @@ document.addEventListener('input',e=>{ const t=e.target; if(t.dataset.man){ cons
 
 $('addForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  if(!isAdmin()) return;
   const region=$('fReg').value, values={}; let sum=0;
   document.querySelectorAll('[data-fp]').forEach(i=>{ if(i.value!==''){ values[i.dataset.fp]=+i.value; sum+=+i.value; } });
   if(Object.keys(values).length<2){ msg(t('needTwo'),1); return; }
@@ -810,6 +841,9 @@ applyLang();
 if(fromHash()) followRegion();
 hot?.ready?hot.ready(d=>{ if(d&&d.parl){ Object.assign(st,d); fromHash(); applyLang(); } run(); }):run();
 
+window.claude?.use?.('user').then(async u=>{ if(!u) return;
+  const ok=(await u.isOwner?.())||(await u.can?.('data.write'))===true;
+  if(ok){ adminRole=true; renderAdmin(); run(); } }).catch(()=>{});
 const timer=setTimeout(()=>{ if(dbState==='dbLoad'){ dbState='dbLocal'; run(); } },10000);
 window.claude?.use?.('db').then(d=>{
   if(!d){ clearTimeout(timer); dbState='dbLocal'; run(); return; }
