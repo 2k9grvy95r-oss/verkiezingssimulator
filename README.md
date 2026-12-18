@@ -2,7 +2,7 @@
 
 Peilinggemiddelde → zetels per kieskring, voor alle Belgische parlementen:
 Kamer en Senaat (tabblad Federaal), Vlaams, Waals, Brussels (per taalgroep), Federatie Wallonië-Brussel, Duitstalig en Europees Parlement.
-De interface is beschikbaar in het Nederlands, Frans en Duits (keuze rechtsboven); per taal staan de eigen deelstaten eerst.
+De interface is beschikbaar in het Nederlands, Frans, Duits en Engels (keuze rechtsboven); per taal staan de eigen deelstaten eerst (Engels volgt de Nederlandse volgorde).
 
 ## Functies
 - Peilingen invoeren per regio (Vlaanderen, Wallonië, Brussel, Duitstalige Gemeenschap)
@@ -25,7 +25,7 @@ Updates gaan vanzelf: als er verbinding is, haalt de app altijd eerst de nieuwst
 - `hist.js` – historische uitslagen 2003–2024
 - `ratings.js` – peilingen vlak voor 2019 en 2024 en de nauwkeurigheidsscore per peiler
 - `manifest.webmanifest`, `sw.js`, `icons/` – installatie als app en offline gebruik
-- `i18n.js` – teksten in het Nederlands, Frans en Duits, en de volgorde van de tabbladen per taal
+- `i18n.js` – teksten in het Nederlands, Frans, Duits en Engels, en de volgorde van de tabbladen per taal
 
 ## Lokaal draaien
 Open `index.html` via een lokale webserver, bijvoorbeeld `python3 -m http.server`.
