@@ -11,7 +11,7 @@ const TABS={
 };
 
 const PARL={
-  nl:{KAMER:['Kamer van volksvertegenwoordigers','Kamer'],VLP:['Vlaams Parlement','Vlaams'],WLP:['Waals Parlement','Waals'],BRP:['Brussels Hoofdstedelijk Parlement','Brussels'],
+  nl:{KAMER:['Kamer van volksvertegenwoordigers','Kamer'],VLP:['Vlaams Parlement','Vlaams'],WLP:['Waals Parlement','Waals'],BRP:['Brussels Hoofdstedelijk Parlement','Brussel'],
       FWB:['Parlement van de Federatie Wallonië-Brussel','Wallonië-Brussel'],DGP:['Parlement van de Duitstalige Gemeenschap','Duitstalig'],EU:['Europees Parlement (Belgische zetels)','Europees'],SENAAT:['Senaat','Senaat'],FED:['Federaal','Federaal']},
   fr:{KAMER:['Chambre des représentants','Chambre'],VLP:['Parlement flamand','Flandre'],WLP:['Parlement de Wallonie','Wallonie'],BRP:['Parlement de la Région de Bruxelles-Capitale','Bruxelles'],
       FWB:['Parlement de la Fédération Wallonie-Bruxelles','Wallonie-Bruxelles'],DGP:['Parlement de la Communauté germanophone','Germanophone'],EU:['Parlement européen (sièges belges)','Europe'],SENAAT:['Sénat','Sénat'],FED:['Fédéral','Fédéral']},
