@@ -2,7 +2,7 @@
 // Eigen bestanden gaan eerst naar het netwerk (dus altijd de nieuwste versie na een merge)
 // en vallen alleen terug op de cache als er geen verbinding is.
 const CACHE = 'vs-v1';
-const CORE = ['./', 'index.html', 'model.js', 'hist.js', 'ratings.js', 'i18n.js',
+const CORE = ['./', 'index.html', 'model.js', 'hist.js', 'ratings.js', 'i18n.js', 'flags.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg'];
 
 self.addEventListener('install', e => {

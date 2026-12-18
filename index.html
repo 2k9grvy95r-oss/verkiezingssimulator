@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verkiezingssimulator België</title>
-<meta name="claude:search" content="Verkiezingssimulator voor België: peilingen invoeren, een gewogen peilinggemiddelde in de stijl van FiveThirtyEight, en zetelprojecties per kieskring met D'Hondt en kiesdrempel. Dekt Kamer, Vlaams, Waals, Brussels en Duitstalig parlement en het Europees Parlement, met halfrond, kansintervallen uit een Monte-Carlosimulatie, een coalitiecalculator en alle uitslagen sinds 2003 per kieskring.">
+<meta name="claude:search" content="Verkiezingssimulator voor België: peilingen invoeren, een gewogen peilinggemiddelde in de stijl van FiveThirtyEight, en zetelprojecties per kieskring met D'Hondt en kiesdrempel. Dekt Kamer en Senaat, Vlaams, Waals, Brussels en Duitstalig parlement, de Federatie Wallonië-Brussel en het Europees Parlement, in het Nederlands, Frans en Duits, met halfrond, kansintervallen uit een Monte-Carlosimulatie, een coalitiecalculator en alle uitslagen sinds 2003 per kieskring.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -62,7 +62,9 @@ header{}
 .tabs button{border:0;border-bottom:4px solid transparent;flex:none;font-stretch:110%;display:flex;align-items:center;gap:8px;background:none}
 .tabs button:hover{background:var(--soft)}
 .tabs button.on,.tabs button.on:hover{background:none;color:var(--ink);border-bottom-color:var(--red)}
-.flag{display:block;width:24px;height:16px;flex:none;box-shadow:0 0 0 1px var(--line)}
+.flag{display:block;height:16px;width:auto;flex:none;box-shadow:0 0 0 1px var(--line)}
+.ico{display:block;height:22px;width:auto;flex:none;background:#fff;padding:1px;border-radius:3px}
+.seg button:has(.ico){display:flex;align-items:center;gap:8px}
 .sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 0}
 .sub:not(:has(.seg:not([hidden]))){padding-top:4px}
 .jump{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
@@ -278,6 +280,7 @@ if('serviceWorker' in navigator&&window.top===window&&/^https?:$/.test(location.
 <script src="hist.js"></script>
 <script src="ratings.js"></script>
 <script src="i18n.js"></script>
+<script src="flags.js"></script>
 <script>
 {
 const M=window.ElecModel, $=id=>document.getElementById(id), HIST=window.ElecHist.build(M), HN=window.ElecHist.histName;
@@ -336,20 +339,11 @@ function fromHash(){ const h=decodeURIComponent(location.hash.slice(1)).toLowerC
   if(k==='KAMER') st.fed=rest==='senaat'?'senaat':'kamer';
   if(k==='EU'){ const e=rest.toUpperCase(); st.eu=[...EU_KEYS,'ALL'].includes(e)?e:'NL'; }
   return true; }
-// kleine vlaggen (eigen vereenvoudigde tekening, 30×20)
-const LION='M8.6 17.2l1.6-4.4-1.9-2.6.8-4.1 2.3-2.4 2.1.6-.6 1.8 1.9 1.3 2.9-1.1 1.2 2.1-2 1.8 1.7 2.8 2.1-.7-.3 2.8-2.9.2-1.3-1.9-2.2 1.1-.9 2.6z';
-const ROOSTER='M8.4 14.6c-1.3-3.4.6-5.8 3.6-5.6l.9-3.4 1.2-1.6 1.1.9-.3 1.4.8.4-.7 1.2c1.8 1.3 4.2 1.4 6-1.1 1.6 2.9.8 6.2-2.2 7.4l-1.8.6.6 2.2h-1.2l-.9-2h-1.6l.2 2h-1.2l-.5-2.1c-1.6-.1-3-.4-4-1.9z';
-const star=(cx,cy,r)=>{ let d=''; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, q=i%2?r*.42:r; d+=(i?'L':'M')+(cx+q*Math.cos(a)).toFixed(2)+' '+(cy+q*Math.sin(a)).toFixed(2); } return d+'Z'; };
-const FLAG={
-  BE:'<rect width="10" height="20" fill="#111"/><rect x="10" width="10" height="20" fill="#fdda24"/><rect x="20" width="10" height="20" fill="#ef3340"/>',
-  VL:`<rect width="30" height="20" fill="#ffe936"/><path d="${LION}" fill="#111"/>`,
-  WL:`<rect width="30" height="20" fill="#ffe936"/><path d="${ROOSTER}" fill="#e30613"/>`,
-  BXL:'<rect width="30" height="20" fill="#0f4c9f"/><g fill="#ffd100" stroke="#fff" stroke-width=".6"><path d="M15 3.2c1.6 1.8 1.9 4.6 0 7-1.9-2.4-1.6-5.2 0-7z"/><path d="M14.4 10.4c-1.8-2.2-4.6-2.2-6.1-.5 1.6.5 2.6 2 3.1 3.7 1.1-.6 2.3-1.7 3-3.2z"/><path d="M15.6 10.4c1.8-2.2 4.6-2.2 6.1-.5-1.6.5-2.6 2-3.1 3.7-1.1-.6-2.3-1.7-3-3.2z"/><path d="M13.2 12.2h3.6l-.9 4.6h-1.8z"/></g>',
-  DG:`<rect width="30" height="20" fill="#fff"/><g transform="translate(2.5 1) scale(.9)"><path d="${LION}" fill="#e30613"/></g><g fill="#0a4aa6">${[[4,4],[25,4],[4,10],[25,10],[4,16],[25,16],[21.5,2.4],[21.5,17.6],[8,17.6]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3"/>`).join('')}</g>`,
-  EU:`<rect width="30" height="20" fill="#039"/><path fill="#fc0" d="${[...Array(12)].map((_,i)=>{ const a=i*Math.PI/6; return star(15+6.3*Math.sin(a),10-6.3*Math.cos(a),1.25); }).join('')}"/>`
-};
+// vlaggen en emblemen van Kamer en Senaat (flags.js)
+const FLAGS=window.ElecFlags||{};
+const HOUSE_ICON={kamer:FLAGS.KAMER?`<img class="ico" src="${FLAGS.KAMER}" alt="">`:'',senaat:FLAGS.SENAAT?`<img class="ico" src="${FLAGS.SENAAT}" alt="">`:''};
 const TAB_FLAG={KAMER:'BE',VLP:'VL',WLP:'WL',BRP:'BXL',FWB:'WL',DGP:'DG',EU:'EU'};
-const flagSvg=k=>`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FLAG[k]}</svg>`;
+const flagSvg=k=>FLAGS[k]?`<img class="flag" src="${FLAGS[k]}" alt="">`:'';
 const euSel=()=>st.eu||({nl:'NL',fr:'FR',de:'DG'}[st.lang]||'NL'), view=()=>st.parl==='EU'&&EU_KEYS.includes(euSel())?'EU_'+euSel():st.parl;
 function addColleges(r){
   for(const k in VP){ if(VP[k].fwb) continue; const d=r.EU.districts[VP[k].src]; r[k]={totals:d.seats,districts:[d]}; }
@@ -430,7 +424,7 @@ function renderNav(){
   $('tabs').innerHTML=TABS().map(k=>{ const on=k===st.parl; return `<button role="tab" aria-selected="${on}" tabindex="${on?0:-1}" class="${on?'on':''}" data-p="${k}">${on?flagSvg(TAB_FLAG[k]):''}${esc(pName(k==='KAMER'?'FED':k,true))}</button>`; }).join('');
   const fed=st.parl==='KAMER', eu=st.parl==='EU';
   $('fedSw').hidden=!fed&&!eu;
-  $('fedSw').innerHTML=fed?[['kamer',pName('KAMER',true)],['senaat',pName('SENAAT',true)]].map(([k,l])=>segBtn((st.fed||'kamer')===k,`data-fed="${k}"`,l)).join('')
+  $('fedSw').innerHTML=fed?[['kamer',pName('KAMER',true)],['senaat',pName('SENAAT',true)]].map(([k,l])=>segBtn((st.fed||'kamer')===k,`data-fed="${k}"`,HOUSE_ICON[k]+esc(l))).join('')
     :eu?[...M.PARLS.EU.districts.map(d=>[d.id,I18N.COL[st.lang][d.id]+' ('+d.seats+')']),['ALL',I18N.COL[st.lang].ALL+' ('+M.PARLS.EU.seats+')']].map(([k,l])=>segBtn((EU_KEYS.includes(euSel())?euSel():'ALL')===k,`data-eu="${k}"`,esc(l))).join(''):'';
   const h=toHash(); if(location.hash!==h) history.replaceState(null,'',h);
   document.title=(isSen()?pName('SENAAT',true):pName(view(),true))+' · '+t('title');
