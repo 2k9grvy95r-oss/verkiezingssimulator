@@ -1,7 +1,8 @@
 # Verkiezingssimulator België
 
 Peilinggemiddelde → zetels per kieskring, voor alle Belgische parlementen:
-Kamer en Senaat (tabblad Federaal), Vlaams, Waals, Brussels (per taalgroep), Duitstalig en Europees Parlement.
+Kamer en Senaat (tabblad Federaal), Vlaams, Waals, Brussels (per taalgroep), Federatie Wallonië-Brussel, Duitstalig en Europees Parlement.
+De interface is beschikbaar in het Nederlands, Frans en Duits (keuze rechtsboven); per taal staan de eigen deelstaten eerst.
 
 ## Functies
 - Peilingen invoeren per regio (Vlaanderen, Wallonië, Brussel, Duitstalige Gemeenschap)
@@ -10,13 +11,16 @@ Kamer en Senaat (tabblad Federaal), Vlaams, Waals, Brussels (per taalgroep), Dui
 - Nauwkeurigheidsscore per peiler in 538-stijl: elke peiling uit de laatste 100 dagen voor 2019 en 2024 vergeleken met de uitslag, plus-minus t.o.v. de andere peilers, cijfer A+ tot D en een gewicht (0,5–1,5) dat automatisch in het gemiddelde meetelt
 - Monte-Carlosimulatie met 80%-intervallen en coalitiekansen
 - Senaat: 50 deelstaatsenatoren (D'Hondt op Vlaams Parlement, resp. Waals + Brussels FR) en 10 gecoöpteerden (grootste overschotten op de Kamerstemmen); de Duitstalige senator gaat naar de grootste partij in het DG-parlement. Geeft met de uitslag van 2024 exact de echte verdeling.
+- Federatie Wallonië-Brussel: 75 leden van het Waals Parlement plus 19 Brusselse Franstaligen, verdeeld met D'Hondt op de zetels van elke fractie in de Franse taalgroep
 - Uitslagen 2003–2024: Kamer per kieskring, de andere parlementen als totalen
+- Elk tabblad heeft een eigen adres (#vlaams, #federaal-senaat, #europees-fr …), dus een link opent meteen het juiste parlement
 
 ## Bestanden
 - `index.html` – interface
 - `model.js` – basisdata 2024, ingebouwde peilingen en rekenmodel (geen DOM, ook bruikbaar in Node)
 - `hist.js` – historische uitslagen 2003–2024
 - `ratings.js` – peilingen vlak voor 2019 en 2024 en de nauwkeurigheidsscore per peiler
+- `i18n.js` – teksten in het Nederlands, Frans en Duits, en de volgorde van de tabbladen per taal
 
 ## Lokaal draaien
 Open `index.html` via een lokale webserver, bijvoorbeeld `python3 -m http.server`.
