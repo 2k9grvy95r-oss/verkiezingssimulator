@@ -198,7 +198,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const PN=p=>M.PARTIES[p]?.n||p, PC=p=>M.PARTIES[p]?.c||'#999';
 const LS='bevsim-v1';
-let st={parl:'KAMER',fed:'kamer',eu:'NL',reg:'VL',mode:'avg',date:today,half:90,house:true,swing:'ratio',sys:1.5,loc:0.06,n:2000,rating:{},excl:[],coal:{},man:{}};
+let st={parl:'KAMER',fed:'kamer',reg:'VL',mode:'avg',date:today,half:90,house:true,swing:'ratio',sys:1.5,loc:0.06,n:2000,rating:{},excl:[],coal:{},man:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
 const hot=window.claude?.hot;
 let own=[], db=null, dbState='laden', res=null, busy=0;
@@ -215,7 +215,7 @@ M.PARLS.EU.districts.forEach((d,i)=>{ const k='EU_'+d.id; EU_KEYS.push(d.id);
   HIST[k]={}; for(const y in HIST.EU){ const h=HIST.EU[y].find(x=>x.n===d.n); if(h) HIST[k][y]=[h]; }
   VS24[k]={...(HIST.EU['2024'].find(x=>x.n===d.n)||{s:{}}).s}; });
 const PARL=k=>VP[k]||M.PARLS[k], SEATS24=k=>VS24[k]||M.SEATS2024[k];
-const view=()=>st.parl==='EU'&&EU_KEYS.includes(st.eu)?'EU_'+st.eu:st.parl;
+const euSel=()=>st.eu||'NL', view=()=>st.parl==='EU'&&EU_KEYS.includes(euSel())?'EU_'+euSel():st.parl;
 function addColleges(r){ for(const k in VP){ const d=r.EU.districts[VP[k].src]; r[k]={totals:d.seats,districts:[d]}; } return r; }
 
 // ---------- centrale scores ----------
@@ -266,7 +266,7 @@ function render(){
   const fed=st.parl==='KAMER', eu=st.parl==='EU';
   $('fedSw').hidden=!fed&&!eu;
   $('fedSw').innerHTML=fed?[['kamer','Kamer'],['senaat','Senaat']].map(([k,l])=>`<button class="chip ${(st.fed||'kamer')===k?'on':''}" data-fed="${k}">${l}</button>`).join('')
-    :eu?[...M.PARLS.EU.districts.map(d=>[d.id,d.n.replace(' kiescollege','')+' ('+d.seats+')']),['ALL','Samen ('+M.PARLS.EU.seats+')']].map(([k,l])=>`<button class="chip ${(EU_KEYS.includes(st.eu)?st.eu:'ALL')===k?'on':''}" data-eu="${k}">${esc(l)}</button>`).join(''):'';
+    :eu?[...M.PARLS.EU.districts.map(d=>[d.id,d.n.replace(' kiescollege','')+' ('+d.seats+')']),['ALL','Samen ('+M.PARLS.EU.seats+')']].map(([k,l])=>`<button class="chip ${(EU_KEYS.includes(euSel())?euSel():'ALL')===k?'on':''}" data-eu="${k}">${esc(l)}</button>`).join(''):'';
   $('senSec').hidden=!isSen(); $('distSec').hidden=isSen()||!!VP[V]; $('histSec').hidden=isSen();
   if(isSen()){ renderSenate(); renderPolls(); renderSettings(); return; }
   // lead
