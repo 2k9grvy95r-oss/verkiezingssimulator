@@ -63,7 +63,7 @@ header{}
 .tabs button:hover{background:var(--soft)}
 .tabs button.on,.tabs button.on:hover{background:none;color:var(--ink);border-bottom-color:var(--red)}
 .flag{display:block;height:16px;width:auto;flex:none;box-shadow:0 0 0 1px var(--line)}
-.ico{display:block;width:22px;height:14px;flex:none}
+.ico{display:block;height:22px;width:auto;flex:none;background:#fff;padding:1px;border-radius:3px}
 .seg button:has(.ico){display:flex;align-items:center;gap:8px}
 .sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 0}
 .sub:not(:has(.seg:not([hidden]))){padding-top:4px}
@@ -339,10 +339,9 @@ function fromHash(){ const h=decodeURIComponent(location.hash.slice(1)).toLowerC
   if(k==='KAMER') st.fed=rest==='senaat'?'senaat':'kamer';
   if(k==='EU'){ const e=rest.toUpperCase(); st.eu=[...EU_KEYS,'ALL'].includes(e)?e:'NL'; }
   return true; }
-// vlaggen (flags.js) en een klein halfrond voor Kamer (groene zetels) en Senaat (rode zetels)
+// vlaggen en emblemen van Kamer en Senaat (flags.js)
 const FLAGS=window.ElecFlags||{};
-const seatIcon=c=>{ let d=''; [[0.55,5],[1,8]].forEach(([r,n])=>{ for(let i=0;i<n;i++){ const a=Math.PI*(1-i/(n-1)); d+=`<circle cx="${(12+10*r*Math.cos(a)).toFixed(1)}" cy="${(13-10*r*Math.sin(a)).toFixed(1)}" r="1.6"/>`; } }); return `<svg class="ico" viewBox="0 0 24 15" aria-hidden="true" fill="${c}">${d}</svg>`; };
-const HOUSE_ICON={kamer:seatIcon('#1f7a3a'),senaat:seatIcon('#b3122e')};
+const HOUSE_ICON={kamer:FLAGS.KAMER?`<img class="ico" src="${FLAGS.KAMER}" alt="">`:'',senaat:FLAGS.SENAAT?`<img class="ico" src="${FLAGS.SENAAT}" alt="">`:''};
 const TAB_FLAG={KAMER:'BE',VLP:'VL',WLP:'WL',BRP:'BXL',FWB:'WL',DGP:'DG',EU:'EU'};
 const flagSvg=k=>FLAGS[k]?`<img class="flag" src="${FLAGS[k]}" alt="">`:'';
 const euSel=()=>st.eu||({nl:'NL',fr:'FR',de:'DG'}[st.lang]||'NL'), view=()=>st.parl==='EU'&&EU_KEYS.includes(euSel())?'EU_'+euSel():st.parl;
