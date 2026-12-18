@@ -71,10 +71,19 @@ td.d{font-weight:700}.up{color:#0a8a3a}.dn{color:var(--red)}
 .chip.on{border-color:var(--ink);background:var(--soft);color:var(--ink)}
 .coal{display:flex;flex-wrap:wrap;gap:20px 36px;margin-top:16px}
 .fc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:18px}
-@media(max-width:860px){.fc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.fc.br{grid-template-columns:minmax(0,1fr)}.fc{gap:12px}}
+@media(max-width:600px){.fc h3{font-size:16px}.fc h3 span{display:block}.fc .fct td{font-size:12px;padding:5px 4px}.fc .fct th{font-size:11px}.fc .fct td:first-child{min-width:0}.fc h3{min-height:3.4em;font-size:15px}.fc h3 span{font-size:11px}.fct .lg{display:none}.fct .sh{display:inline!important}}
+.fct .sh{display:none}
+.fcw{grid-column:1/-1}.fct th.ch{text-align:center;font-size:15px;color:var(--ink);font-weight:800;border-bottom:2px solid var(--ink)}
+.fct td.cs,.fct th.cs{border-left:2px solid var(--line);padding-left:12px}
 .fc h3{margin:0 0 6px}.fc svg{width:100%;height:auto;display:block}
 .fct td{padding:6px 5px;font-size:15px}.fct tr.sep td{border-top:3px solid var(--ink);padding-top:10px}
 .fct .yes{color:#0a8a3a;font-weight:800}.fct .no{color:var(--red);font-weight:800}
+.fct td:first-child,.fct th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}
+.fcs{scroll-snap-type:x proximity}
+@media(max-width:600px){.fct td:first-child{white-space:normal;min-width:120px;max-width:150px}.fct td{font-size:14px}
+ .fct .cn{display:none}
+ .gbh{font-size:14px}}
 .verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:22px}
 .verd div{border:2px solid var(--line);padding:12px 14px}.verd div.ok{border-color:#0a8a3a}
 .verd b{display:block;font-size:20px;font-stretch:110%}
@@ -455,6 +464,7 @@ function renderBrCoal(S){
   const byG=pr=>{ const o={}; P.districts.forEach((d,i)=>{ const g=d.id==='FR'?'fr':'nl'; o[g]={}; for(const p in pr.districts[i].seats) if(pr.districts[i].seats[p]) o[g][p]=pr.districts[i].seats[p]; }); return o; };
   const r=evalG(byG(res.base.BRP),ps), sims=res.sims.map(s=>evalG(byG(s.BRP),ps)), pr=probsOf(sims);
   const BG=byG(res.base.BRP), half=n=>Math.floor(n/2)+1;
+  $('fedCoal').className='fc br';
   $('fedCoal').innerHTML=`<div><h3>Brussels Parlement <span class="mut small">${r.tot} zetels · ${r.fr.n} Franstalig, ${r.nl.n} Nederlandstalig</span></h3><svg id="fcB" viewBox="0 0 400 244" role="img" aria-label="Halfrond Brussels Parlement met coalitie per taalgroep"></svg></div>`+
     `<div class="gbars">${groupBar('Franse taalgroep',BG.fr,ps,half(r.fr.n),pr.frM)}${groupBar('Nederlandse taalgroep',BG.nl,ps,half(r.nl.n),pr.nlM)}${groupBar('Hele parlement',(()=>{ const o={}; for(const g in BG) for(const p in BG[g]) o[p]=(o[p]||0)+BG[g][p]; return o; })(),ps,half(r.tot),pr.maj)}</div>`;
   drawSectorHemi('fcB',[{G:BG.fr,short:'Franstalig',c:r.fr.c,need:half(r.fr.n)},{G:BG.nl,short:'Nederlandstalig',c:r.nl.c,need:half(r.nl.n)}],ps);
@@ -462,18 +472,17 @@ function renderBrCoal(S){
   $('fcVerdict').innerHTML=sel.length?`<div class="verd"><div class="${r.gMaj?'ok':''}"><span class="mut small">Meerderheid in beide taalgroepen</span><b class="${r.gMaj?'up':'dn'}">${r.gMaj?'Ja':'Nee'}</b><span class="small">FR ${r.fr.c} (nodig ${Math.floor(r.fr.n/2)+1}), NL ${r.nl.c} (nodig ${Math.floor(r.nl.n/2)+1}) · kans ${pct(both)}</span></div><div class="${r.maj?'ok':''}"><span class="mut small">Meerderheid in het hele parlement</span><b class="${r.maj?'up':'dn'}">${r.maj?'Ja':'Nee'}</b><span class="small">${r.totC} van ${r.tot} · kans ${pct(pr.maj)}</span></div></div>`:'<p class="mut">Nog geen partijen gekozen.</p>';
   $('fcNote').textContent='Halfrond en zetelaantallen: centrale projectie. Kansen: aandeel van de simulaties. De Brusselse regering heeft een meerderheid nodig in elke taalgroep.';
 }
-function fcTable(r,probs,two=true){
-  const yn=b=>`<td class="${b?'yes':'no'}">${b?'Ja':'Nee'}</td>`, kp=k=>probs?`<td class="mut">kans ${pct(probs[k])}</td>`:'<td class="mut">vast</td>';
+// één tabel: labels links, daarnaast Kamer en Senaat
+function fcTable2(rk,pk,rs,psn){
   const half=n=>Math.floor(n/2)+1, third=n=>Math.ceil(n*2/3);
-  const row=(l,c,n,need,b,k,cls='')=>`<tr class="${cls}"><td>${l}</td><td><b>${c}</b> / ${n}</td><td class="mut">nodig ${need}</td>${yn(b)}${kp(k)}</tr>`;
-  return `<table class="fct"><tr><th>Meerderheid</th><th>Coalitie</th><th></th><th></th><th></th></tr>`+
-    row('Totaal',r.totC,r.tot,half(r.tot),r.maj,'maj')+
-    row(GL.nl,r.nl.c,r.nl.n,half(r.nl.n),r.nl.c>=half(r.nl.n),'nlM')+
-    row(GL.fr,r.fr.c,r.fr.n,half(r.fr.n),r.fr.c>=half(r.fr.n),'frM')+
-    (two?row('Tweederde totaal',r.totC,r.tot,third(r.tot),r.two,'two','sep')+
-    row('Tweederde '+GL.nl.toLowerCase(),r.nl.c,r.nl.n,third(r.nl.n),r.nl.c*3>=r.nl.n*2,'nl2')+
-    row('Tweederde '+GL.fr.toLowerCase(),r.fr.c,r.fr.n,third(r.fr.n),r.fr.c*3>=r.fr.n*2,'fr2'):'')+
-    (r.dg?`<tr><td>${GL.dg}</td><td><b>${r.dg.c}</b> / ${r.dg.n}</td><td></td><td></td><td></td></tr>`:'')+`</table>`;
+  const cell=(r,p,g,k,two)=>{ if(!r||!r[g]&&g!=='tot') return '<td class="cs"></td><td class="cn"></td><td></td><td class="ck"></td>';
+    const c=g==='tot'?r.totC:r[g].c, n=g==='tot'?r.tot:r[g].n, need=two?third(n):half(n), ok=c>=need;
+    return `<td class="cs"><b>${c}</b> / ${n}</td><td class="cn mut">nodig ${need}</td><td class="${ok?'yes':'no'}">${ok?'Ja':'Nee'}</td><td class="ck mut">${p?pct(p[k]):'vast'}</td>`; };
+  const R=[['Totaal','Totaal','tot','maj',0],[GL.nl,'NL','nl','nlM',0],[GL.fr,'FR','fr','frM',0],['Tweederde totaal','⅔ totaal','tot','two',1,'sep'],['Tweederde '+GL.nl.toLowerCase(),'⅔ NL','nl','nl2',1],['Tweederde '+GL.fr.toLowerCase(),'⅔ FR','fr','fr2',1]];
+  return `<div class="scroll"><table class="fct"><tr><th></th><th colspan="4" class="ch">Kamer</th><th colspan="4" class="ch">Senaat</th></tr>`+
+    `<tr><th>Meerderheid</th>${['',''].map(()=>'<th class="cs">Coalitie</th><th class="cn"></th><th></th><th class="ck">Kans</th>').join('')}</tr>`+
+    R.map(([l,sh,g,k,two,cls])=>`<tr class="${cls||''}"><td><span class="lg">${l}</span><span class="sh">${sh}</span></td>${cell(rk,pk,g,k,two)}${cell(rs,psn,g,k,two)}</tr>`).join('')+
+    `<tr><td><span class="lg">${GL.dg}</span><span class="sh">DG</span></td><td class="cs mut">–</td><td class="cn"></td><td></td><td class="ck"></td><td class="cs"><b>${rs.dg.c}</b> / ${rs.dg.n}</td><td class="cn"></td><td></td><td class="ck"></td></tr></table></div>`;
 }
 function probsOf(list){ const n=list.length||1, k=['maj','nlM','frM','two','nl2','fr2'], o={}; k.forEach(x=>o[x]=0);
   list.forEach(r=>{ o.maj+=r.maj; o.nlM+=r.nl.c>=Math.floor(r.nl.n/2)+1; o.frM+=r.fr.c>=Math.floor(r.fr.n/2)+1; o.two+=r.two; o.nl2+=r.nl.c*3>=r.nl.n*2; o.fr2+=r.fr.c*3>=r.fr.n*2; });
@@ -490,8 +499,10 @@ function renderFedCoal(){
   const KG=kamerByGroup(res.base.KAMER), SG=frozen?SEN24_G:senByGroup(res.base.SENAAT.parts);
   const rk=evalG(KG,ps), rs=evalG(SG,ps);
   const simK=res.sims.map(s=>evalG(kamerByGroup(s.KAMER),ps)), simS=frozen?null:res.sims.map(s=>evalG(senByGroup(s.SENAAT.parts),ps));
-  $('fedCoal').innerHTML=`<div><h3>Kamer <span class="mut small">${rk.tot} zetels · ${rk.nl.n} NL, ${rk.fr.n} FR</span></h3><svg id="fcK" viewBox="0 0 400 206" role="img" aria-label="Halfrond Kamer met coalitie"></svg>${fcTable(rk,probsOf(simK))}</div>`+
-    `<div><h3>Senaat <span class="mut small">${rs.tot} zetels · ${rs.nl.n} NL, ${rs.fr.n} FR, 1 DG${frozen?' · samenstelling 2024':''}</span></h3><svg id="fcS" viewBox="0 0 400 206" role="img" aria-label="Halfrond Senaat met coalitie"></svg>${fcTable(rs,simS&&probsOf(simS))}</div>`;
+  $('fedCoal').className='fc';
+  $('fedCoal').innerHTML=`<div><h3>Kamer <span class="mut small">${rk.tot} zetels · ${rk.nl.n} NL, ${rk.fr.n} FR</span></h3><svg id="fcK" viewBox="0 0 400 206" role="img" aria-label="Halfrond Kamer met coalitie"></svg></div>`+
+    `<div><h3>Senaat <span class="mut small">${rs.tot} zetels · ${rs.nl.n} NL, ${rs.fr.n} FR, 1 DG${frozen?' · samenstelling 2024':''}</span></h3><svg id="fcS" viewBox="0 0 400 206" role="img" aria-label="Halfrond Senaat met coalitie"></svg></div>`+
+    `<div class="fcw">${fcTable2(rk,probsOf(simK),rs,simS&&probsOf(simS))}</div>`;
   drawFedHemi('fcK',KG,['nl','fr'],ps); drawFedHemi('fcS',SG,['nl','dg','fr'],ps);
   // samen: grondwet en bijzondere wet
   const both=(f)=>{ if(frozen){ const ok=f(rs); return simK.filter(r=>ok&&f(r)).length/simK.length; } return simK.filter((r,i)=>f(r)&&f(simS[i])).length/simK.length; };
