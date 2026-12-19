@@ -74,6 +74,11 @@ header{}
 #status{font-size:13px;color:var(--mut)}
 .topr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-left:auto}
 .lang button{min-height:36px;padding:0 10px;font-size:14px;letter-spacing:.04em}
+.toph{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px}
+.help{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:2px solid var(--ink);font-weight:700;font-size:14px;color:var(--ink);text-decoration:none}
+.help:hover{background:var(--soft)}
+.help:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top p.credit{font-size:13px;margin-top:2px}
 [hidden]{display:none!important}
 .admin{display:flex;align-items:center;gap:8px}
 #adminDlg{border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:20px;max-width:min(360px,92vw)}
@@ -84,7 +89,7 @@ header{}
 .grid2.solo{grid-template-columns:minmax(0,1fr)}
 </style>
 <header><div class="wrap">
- <div class="top"><div><h1 data-t="title">Verkiezingssimulator België</h1><p id="sub" data-t="sub"></p></div><div class="topr"><div class="seg lang" id="langSw" role="group" data-ta="langLabel"></div><div class="admin"><div id="status"></div><button class="btn-s" id="adminBtn" type="button"></button></div></div></div>
+ <div class="top"><div><h1 data-t="title">Verkiezingssimulator België</h1><p id="sub" data-t="sub"></p><p class="credit" id="credit"></p></div><div class="topr"><div class="toph"><a class="help" id="helpLink" href="handleiding.html"></a><div class="seg lang" id="langSw" role="group" data-ta="langLabel"></div></div><div class="admin"><div id="status"></div><button class="btn-s" id="adminBtn" type="button"></button></div></div></div>
  <dialog id="adminDlg"><form id="adminForm" method="dialog"><h3 data-t="adminH" style="margin:0"></h3><p class="small mut" data-t="adminInfo" style="margin:0"></p><label class="small"><span data-t="adminPw"></span><br><input type="password" id="adminPw" autocomplete="current-password" required style="width:100%"></label><p class="small" id="adminMsg" style="color:var(--red);margin:0"></p><div class="row"><button type="button" class="btn-s" id="adminCancel" data-t="adminCancel"></button><button type="submit" class="btn-s on" data-t="adminGo"></button></div></form></dialog>
  </div></header>
 <nav class="navbar" id="bar" data-ta="navLabel"><div class="wrap">
@@ -266,7 +271,7 @@ footer a{color:inherit}
  <div class="meth" id="meth"></div>
 </section>
 </main>
-<footer><div class="wrap" data-t="footer"></div></footer>
+<footer><div class="wrap"><p data-t="footer"></p><p><span id="creditF"></span> · <a id="helpLinkF" href="handleiding.html"></a></p></div></footer>
 
 <script>
 // PWA: alleen als zelfstandige pagina (GitHub Pages, localhost), niet in een ingesloten frame.
@@ -754,6 +759,10 @@ function applyLang(){
   document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
   $('meth').innerHTML=t('meth').map(([h,p])=>`<p><b>${esc(h)}</b> ${esc(p)}</p>`).join('');
   $('langSw').innerHTML=['nl','fr','de','en'].map(l=>segBtn(l===st.lang,`data-lang="${l}" lang="${l}" title="${LANG_NAME[l]}"`,l.toUpperCase())).join('');
+  // maker en link naar de handleiding in de gekozen taal
+  const cr=I18N.createdBy?.()||'', hl=I18N.HELP?.[st.lang]||'';
+  $('credit').textContent=cr; $('creditF').textContent=cr;
+  for(const id of ['helpLink','helpLinkF']){ $(id).textContent=hl; $(id).href='handleiding.html#'+st.lang; }
   formRegions(); $('raters').dataset.k=''; $('man').dataset.mode='';
   renderAdmin();
 }

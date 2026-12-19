@@ -347,6 +347,11 @@ const en={
   noteEuFr:'Follows the Walloon poll (French-speaking Brussels voters not separate).', noteEuDg:'One seat: goes to the largest party.', noteEu:'The French-speaking college follows the Walloon poll (French-speaking Brussels voters not separate).'
 };
 
+// maker van de app, in de app en in de handleiding (Nico's wens: "Created by Moyaerts")
+const AUTHOR='Moyaerts', createdBy=()=>'Created by '+AUTHOR;
+// link naar de handleiding (handleiding.html, per taal)
+const HELP={nl:'Handleiding',fr:"Mode d'emploi",de:'Anleitung',en:'User guide'};
+
 const LANGS={nl,fr,de,en}, IDX={nl:0,fr:1,de:2,en:3};
-root.ElecI18n={LANGS,TABS,PARL,REG,DIST,COL,PARTY,IDX};
+root.ElecI18n={LANGS,TABS,PARL,REG,DIST,COL,PARTY,IDX,AUTHOR,createdBy,HELP};
 })(typeof window!=='undefined'?window:globalThis);

@@ -27,6 +27,7 @@ Updates gaan vanzelf: als er verbinding is, haalt de app altijd eerst de nieuwst
 - `ratings.js` – peilingen vlak voor 2019 en 2024 en de nauwkeurigheidsscore per peiler
 - `manifest.webmanifest`, `sw.js`, `icons/` – installatie als app en offline gebruik
 - `i18n.js` – teksten in het Nederlands, Frans, Duits en Engels, en de volgorde van de tabbladen per taal
+- `handleiding.html` – handleiding in het Nederlands, Frans, Duits en Engels (link rechtsboven in de app)
 
 ## Lokaal draaien
 Open `index.html` via een lokale webserver, bijvoorbeeld `python3 -m http.server`.
